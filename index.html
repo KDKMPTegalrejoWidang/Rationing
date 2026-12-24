@@ -52,6 +52,12 @@ nav a.on{color:var(--pri);box-shadow:inset 0 3px 0 var(--pri)}
 .gr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.sx{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px;text-align:center}.sx b{display:block;font-size:22px;color:var(--pri)}.sx span{font-size:12px;color:var(--mut)}
 .vc{display:flex;align-items:flex-end;gap:2px;height:140px;margin-top:8px;padding-top:6px}.vb{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0}.vb i{display:block;width:100%;background:var(--pri);border-radius:3px 3px 0 0;min-height:1px}.vv{font-size:10px;color:var(--mut)}.vl{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-top:3px}
 .hb{height:8px;background:var(--bg);border-radius:4px;overflow:hidden;margin-top:3px}.hb i{display:block;height:100%;background:var(--pri);border-radius:4px}.hr{display:flex;justify-content:space-between;gap:8px}
+.sw{position:relative;overflow:hidden}.sw+.sw{border-top:1px solid var(--bd)}
+.sc{position:relative;z-index:1;background:var(--card);transition:transform .2s;touch-action:pan-y;padding:9px 0;display:flex;justify-content:space-between;align-items:center;gap:8px;user-select:none;-webkit-user-select:none}.sc small{color:var(--mut);display:block}
+.sa{position:absolute;top:0;right:0;bottom:0;width:140px;display:flex}.sa button{flex:1;margin:0;border-radius:0;padding:0;font-size:13px;width:auto}.sa .d{background:var(--bad);color:#fff}
+.lst.scr{max-height:55vh;overflow-y:auto;border:1px solid var(--bd);border-radius:8px;padding:0 10px;overscroll-behavior:contain;margin-top:6px}
+.pg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin-top:12px}
+.pb{width:auto;margin:0;padding:7px 11px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);font-weight:600}.pb.on{background:var(--pri);color:#fff;border-color:var(--pri)}.pb.wide{margin-left:6px}
 @media print{@page{size:A4;margin:8mm}body{background:#fff}body *{visibility:hidden}#cards,#cards *,#lap,#lap *{visibility:visible}#cards,#lap{position:absolute;left:0;top:0}#cards{grid-template-columns:85.6mm 85.6mm}#lap{width:100%}}
 </style>
 </head>
@@ -113,6 +119,28 @@ function nav(){var t=[['trx','Transaksi'],['cus','Pelanggan'],['prd','Produk'],[
 function route(){if(!ST.ok)return;var h=location.hash.slice(1);tab=['trx','cus','prd','lap','kar','cad'].indexOf(h)>=0?h:'trx';nav();
  ({trx:vTrx,cus:vCus,prd:vPrd,lap:vLap,kar:vKar,cad:vCad})[tab]();window.scrollTo(0,0)}
 
+
+var PG={},SWW=140;
+function pgState(k){return PG[k]||(PG[k]={p:1,all:false})}
+function pager(s,n,total){if(total<=10)return '';var h='<div class="pg">';
+ if(!s.all){var ps=[],i,prev=0;for(i=1;i<=n;i++)if(i===1||i===n||Math.abs(i-s.p)<=1)ps.push(i);
+  ps.forEach(function(i){if(i-prev>1)h+='<span class="mut">…</span>';h+='<button class="pb'+(i===s.p?' on':'')+'" data-pg="'+i+'">'+i+'</button>';prev=i})}
+ return h+'<button class="pb wide" data-pa="1">'+(s.all?'Per halaman':'Lihat semua')+'</button></div>'}
+function paged(k,arr,rowFn){var s=pgState(k),n=Math.max(1,Math.ceil(arr.length/10));if(s.p>n)s.p=n;
+ var part=s.all?arr:arr.slice((s.p-1)*10,s.p*10);
+ return '<div class="mut">'+arr.length+' data'+(s.all?' · semua ditampilkan':' · halaman '+s.p+' dari '+n)+'</div><div class="lst'+(s.all?' scr':'')+'">'+(part.map(rowFn).join('')||'<div class="mut" style="padding:8px 0">Belum ada data.</div>')+'</div>'+pager(s,n,arr.length)}
+function bindPg(box,k,fn){var s=pgState(k);
+ Array.prototype.forEach.call(box.querySelectorAll('[data-pg]'),function(b){b.onclick=function(){s.p=+b.dataset.pg;s.all=false;fn()}});
+ Array.prototype.forEach.call(box.querySelectorAll('[data-pa]'),function(b){b.onclick=function(){s.all=!s.all;fn()}})}
+function swrow(inner,id){return '<div class="sw"><div class="sc"><div style="min-width:0">'+inner+'</div><span class="mut" style="flex:none">‹</span></div><div class="sa"><button class="e" data-e="'+id+'">Ubah</button><button class="d" data-d="'+id+'">Hapus</button></div></div>'}
+function shut(box,ex){Array.prototype.forEach.call(box.querySelectorAll('.sc.op'),function(x){if(x!==ex){x.classList.remove('op');x.style.transform=''}})}
+function swipe(box){var el=null,sx=0,sy=0,o=0,dx=0,mv=false;
+ box.onpointerdown=function(e){if(e.target.closest('button,input,label,a'))return;var t=e.target.closest('.sc');shut(box,t);if(!t)return;
+  el=t;sx=e.clientX;sy=e.clientY;o=t.classList.contains('op')?-SWW:0;dx=o;mv=false;t.style.transition='none'};
+ box.onpointermove=function(e){if(!el)return;var x=e.clientX-sx,y=e.clientY-sy;
+  if(!mv){if(Math.abs(y)>Math.abs(x)+4){el.style.transition='';el=null;return}if(Math.abs(x)<4)return;mv=true}
+  dx=Math.max(-SWW,Math.min(0,o+x));el.style.transform='translateX('+dx+'px)'};
+ box.onpointerup=box.onpointercancel=function(){if(!el)return;el.style.transition='';var op=mv?dx<-SWW/2:false;el.classList.toggle('op',op);el.style.transform=op?'translateX(-'+SWW+'px)':'';el=null}}
 var TE=null;
 function tupd(){var n=$('n');n.value=n.value.replace(/\D/g,'');var r=check($('p').value,n.value,$('t').value,+$('q').value,TE);
  var s=$('s');s.className='st '+(r.msg?r.cls:'');s.textContent=r.msg;$('b').disabled=!r.ok}
@@ -122,7 +150,7 @@ function csr(){var q=$('cs').value.toLowerCase().trim(),box=$('cr');if(!q){box.i
  box.innerHTML=a.length?a.map(function(c){return '<div class="it" data-n="'+c.nik+'" style="cursor:pointer"><div>'+esc(c.nama)+'<small>'+esc(dus(c))+' · NIK '+c.nik+'</small></div><span class="mut">Pilih</span></div>'}).join(''):'<div class="mut" style="padding:6px 0">Tidak ditemukan</div>';
  Array.prototype.forEach.call(box.querySelectorAll('[data-n]'),function(d){d.onclick=function(){$('n').value=d.dataset.n;$('cs').value='';box.innerHTML='';tupd()}})}
 function vTrx(){
- TE=null;
+ TE=null;PG.trx=null;
  if(!S.rules.length){$('app').innerHTML='<h1>Input Transaksi</h1><div class="card">Belum ada produk. Tambahkan dulu di menu Produk.</div>';return}
  $('app').innerHTML='<h1>Input Transaksi</h1><div class="card"><label>Tanggal (pilih dari kalender)</label><input type="date" id="t">'+
  '<label>Produk</label><select id="p">'+S.rules.map(function(r){return '<option>'+esc(r.prod)+'</option>'}).join('')+'</select>'+
@@ -133,24 +161,26 @@ function vTrx(){
  '<h2>Riwayat transaksi</h2><input id="hs" placeholder="Cari riwayat (nama, NIK, produk)"><div class="card" id="rc" style="margin-top:10px"></div>';
  $('t').value=today();
  ['t','p','n','q'].forEach(function(i){$(i).addEventListener('input',tupd)});
- $('cs').addEventListener('input',csr);$('hs').addEventListener('input',rec);
+ $('cs').addEventListener('input',csr);$('hs').addEventListener('input',function(){pgState('trx').p=1;rec()});swipe($('rc'));
  $('bc').onclick=function(){tclr();tupd();$('s').className='st'};
  $('b').onclick=function(){var r=check($('p').value,$('n').value,$('t').value,+$('q').value,TE);if(!r.ok)return tupd();var was=TE;
   if(TE){var t=S.trx.find(function(x){return x.id===TE});t.tgl=$('t').value;t.prod=$('p').value;t.nik=$('n').value;t.qty=+$('q').value}
   else S.trx.push({id:Date.now(),tgl:$('t').value,prod:$('p').value,nik:$('n').value,qty:+$('q').value});
-  save();tclr();tupd();rec();var s=$('s');s.className='st info';s.textContent=was?'Perubahan disimpan.':'Transaksi tersimpan.';$('n').focus()};
+  save();pgState('trx').p=1;tclr();tupd();rec();var s=$('s');s.className='st info';s.textContent=was?'Perubahan disimpan.':'Transaksi tersimpan.';$('n').focus()};
  rec();
 }
 function rec(){var q=($('hs').value||'').toLowerCase().trim();
  var l=S.trx.slice().sort(function(a,b){return a.tgl<b.tgl?1:a.tgl>b.tgl?-1:b.id-a.id});
  if(q)l=l.filter(function(t){var c=cust(t.nik);return((c?c.nama:'')+' '+t.nik+' '+t.prod).toLowerCase().indexOf(q)>=0});
- var tot=l.length;l=l.slice(0,30);
- $('rc').innerHTML=l.length?'<div class="mut">'+tot+' transaksi'+(tot>30?' (30 terbaru)':'')+'</div>'+l.map(function(t){var c=cust(t.nik);return '<div class="it"><div>'+esc(c?c.nama:t.nik)+' · '+t.qty+' '+esc(t.prod)+'<small>'+fmt(t.tgl)+(c?' · '+esc(dus(c)):'')+'</small></div><div style="display:flex;gap:6px;flex:none"><button class="sm" style="color:var(--pri)" data-e="'+t.id+'">Ubah</button><button class="sm" data-d="'+t.id+'">Hapus</button></div></div>'}).join(''):'<span class="mut">Belum ada transaksi.</span>';
- each($('rc'),function(b){b.onclick=function(){arm(b,function(){S.trx=S.trx.filter(function(x){return x.id!=b.dataset.d});save();if(TE==b.dataset.d){tclr();tupd()}rec()})}});
- Array.prototype.forEach.call($('rc').querySelectorAll('button[data-e]'),function(b){b.onclick=function(){var t=S.trx.find(function(x){return x.id==b.dataset.e});if(!t)return;
-  TE=t.id;$('t').value=t.tgl;$('p').value=t.prod;$('n').value=t.nik;$('q').value=t.qty;$('b').textContent='Simpan Perubahan';$('bc').style.display='block';tupd();window.scrollTo(0,0)}})}
+ var box=$('rc');
+ box.innerHTML='<div class="mut" style="margin-bottom:4px">Geser data ke kiri untuk Ubah / Hapus</div>'+paged('trx',l,function(t){var c=cust(t.nik);return swrow(esc(c?c.nama:t.nik)+' · '+t.qty+' '+esc(t.prod)+'<small>'+fmt(t.tgl)+(c?' · '+esc(dus(c)):'')+'</small>',t.id)});
+ bindPg(box,'trx',rec);
+ each(box,function(b){b.onclick=function(){arm(b,function(){S.trx=S.trx.filter(function(x){return x.id!=b.dataset.d});save();if(TE==b.dataset.d){tclr();tupd()}rec()})}});
+ Array.prototype.forEach.call(box.querySelectorAll('button[data-e]'),function(b){b.onclick=function(){var t=S.trx.find(function(x){return x.id==b.dataset.e});if(!t)return;
+  TE=t.id;$('t').value=t.tgl;$('p').value=t.prod;$('n').value=t.nik;$('q').value=t.qty;$('b').textContent='Simpan Perubahan';$('bc').style.display='block';shut(box);tupd();window.scrollTo(0,0)}})}
 
 function vCus(){
+ PG.cus=null;
  $('app').innerHTML='<h1>Data Pelanggan</h1><div class="card"><label>NIK (16 digit)</label><input id="a1" inputmode="numeric" maxlength="16"><label>No KK (16 digit)</label><input id="a2" inputmode="numeric" maxlength="16">'+
  '<label>Nama</label><input id="a3"><label>Alamat (Dusun)</label><input id="a4"><div class="row"><div><label>RT</label><input id="a5" inputmode="numeric"></div><div><label>RW</label><input id="a6" inputmode="numeric"></div></div>'+
  '<div id="m" class="st"></div><button id="ad">Tambah Pelanggan</button><button id="ac" class="g" style="display:none">Batal ubah</button></div>'+
@@ -162,11 +192,11 @@ function vCus(){
  function clr(){for(var i=1;i<=6;i++)$('a'+i).value='';CE='';$('ad').textContent='Tambah Pelanggan';$('ac').style.display='none'}
  $('ac').onclick=function(){clr();$('m').className='st'};
  $('ad').onclick=function(){var v=[1,2,3,4,5,6].map(function(i){return $('a'+i).value.trim()});
-  var er=custSave(v,CE);if(er)return note(er,'bad');var was=CE;clr();note(was?'Perubahan disimpan':'Pelanggan ditambahkan','ok');list()};
+  var er=custSave(v,CE);if(er)return note(er,'bad');var was=CE;pgState('cus').p=1;clr();note(was?'Perubahan disimpan':'Pelanggan ditambahkan','ok');list()};
  $('ib').onclick=function(){var ok=0,sk=0;$('im').value.split(/\n/).forEach(function(l){if(!l.trim())return;var f=l.split(/\t|;|,/).map(function(x){return x.trim()});
   if(/^\d{16}$/.test(f[0])&&/^\d{16}$/.test(f[1]||'')&&f[2]&&!cust(f[0])){S.cust.push({nik:f[0],kk:f[1],nama:f[2],alamat:f[3]||'',rt:f[4]||'',rw:f[5]||''});ok++}else sk++});
   save();$('im').value='';note('Berhasil '+ok+' data, dilewati '+sk+' baris (format salah, NIK dobel, atau baris judul)',ok?'ok':'bad');list()};
- $('sr').oninput=list;list();
+ $('sr').oninput=function(){pgState('cus').p=1;list()};swipe($('ls'));list();
 }
 var CE='';
 function custSave(v,old){
@@ -178,12 +208,14 @@ function custSave(v,old){
   if(old!==v[0])S.trx.forEach(function(t){if(t.nik===old)t.nik=v[0]})}
  else S.cust.push(o);
  save();return ''}
-function list(){var q=$('sr').value.toLowerCase(),a=S.cust.filter(function(c){return !q||(c.nama+c.nik+c.kk).toLowerCase().indexOf(q)>=0});
- $('ls').innerHTML='<div class="mut">'+a.length+' pelanggan</div>'+a.slice(0,60).map(function(c){return '<div class="it"><div>'+esc(c.nama)+'<small>NIK '+c.nik+'<br>KK '+c.kk+'<br>'+esc(addr(c))+'</small></div><div style="display:flex;gap:6px;flex:none"><button class="sm" style="color:var(--pri)" data-e="'+c.nik+'">Ubah</button><button class="sm" data-d="'+c.nik+'">Hapus</button></div></div>'}).join('')+(a.length>60?'<div class="mut">Menampilkan 60 pertama, gunakan pencarian.</div>':'');
- each($('ls'),function(b){b.onclick=function(){arm(b,function(){S.cust=S.cust.filter(function(x){return x.nik!==b.dataset.d});save();list()})}});
- Array.prototype.forEach.call($('ls').querySelectorAll('button[data-e]'),function(b){b.onclick=function(){var c=cust(b.dataset.e);if(!c)return;CE=c.nik;
+function list(){var q=$('sr').value.toLowerCase(),a=S.cust.slice().reverse().filter(function(c){return !q||(c.nama+c.nik+c.kk).toLowerCase().indexOf(q)>=0});
+ var box=$('ls');
+ box.innerHTML='<div class="mut" style="margin-bottom:4px">Geser data ke kiri untuk Ubah / Hapus</div>'+paged('cus',a,function(c){return swrow(esc(c.nama)+'<small>NIK '+c.nik+'<br>KK '+c.kk+'<br>'+esc(addr(c))+'</small>',c.nik)});
+ bindPg(box,'cus',list);
+ each(box,function(b){b.onclick=function(){arm(b,function(){S.cust=S.cust.filter(function(x){return x.nik!==b.dataset.d});save();list()})}});
+ Array.prototype.forEach.call(box.querySelectorAll('button[data-e]'),function(b){b.onclick=function(){var c=cust(b.dataset.e);if(!c)return;CE=c.nik;
   [c.nik,c.kk,c.nama,c.alamat,c.rt,c.rw].forEach(function(x,i){$('a'+(i+1)).value=x||''});$('ad').textContent='Simpan Perubahan';$('ac').style.display='block';
-  var m=$('m');m.className='st info';m.textContent='Mengubah data '+c.nama+'. Jika NIK diubah, riwayat transaksinya ikut diperbarui.';window.scrollTo(0,0)}})}
+  var m=$('m');m.className='st info';m.textContent='Mengubah data '+c.nama+'. Jika NIK diubah, riwayat transaksinya ikut diperbarui.';shut(box);window.scrollTo(0,0)}})}
 
 var PER=[1,2,3,4,5,6,7,10,14,21,30];
 function perOpts(){return PER.map(function(x){return '<option>'+x+'</option>'}).join('')}
@@ -211,18 +243,20 @@ function plist(){
 function hist(r){var rows=S.trx.filter(function(t){return t.prod===r.prod}).sort(function(a,b){return a.tgl<b.tgl?1:-1});
  return '<div style="margin-top:8px">'+(rows.slice(0,100).map(function(t){var c=cust(t.nik);return '<div class="it"><div>'+esc(c?c.nama:t.nik)+' · '+t.qty+'<small>'+fmt(t.tgl)+' · boleh beli lagi mulai '+fmt(addD(t.tgl,r.per))+'</small></div></div>'}).join('')||'<span class="mut">Belum ada transaksi.</span>')+'</div>'}
 
-function vKar(){var s=S.set;
+function vKar(){var s=S.set;PG.kar=null;
  $('app').innerHTML='<h1>Kartu Member</h1><div class="card"><label>Nama gerai</label><input id="k1" value="'+esc(s.toko)+'"><label>Lokasi</label><input id="k2" value="'+esc(s.lok)+'"></div>'+
  '<input id="ks" placeholder="Cari anggota"><div class="card" id="kl" style="margin-top:10px"></div>'+
  '<div class="card mut">Pilih anggota, lalu tekan Cetak. Kartu berukuran asli 85,6 x 54 mm, 2 kolom per halaman A4 (pilih Simpan sebagai PDF atau printer). Hanya kartu yang ikut tercetak.</div><button id="pr">Cetak kartu terpilih</button><div id="cards"></div>';
   $('k1').oninput=function(){S.set.toko=this.value;save();cards()};$('k2').oninput=function(){S.set.lok=this.value;save();cards()};
- $('pr').onclick=function(){window.print()};$('ks').oninput=klist;klist();cards();
+ $('pr').onclick=function(){window.print()};$('ks').oninput=function(){pgState('kar').p=1;klist()};klist();cards();
 }
-function klist(){var q=$('ks').value.toLowerCase(),a=S.cust.filter(function(c){return !q||(c.nama+c.nik).toLowerCase().indexOf(q)>=0}),sh=a.slice(0,40);
- $('kl').innerHTML='<div class="row"><button class="g" id="ka">Pilih yang tampil</button><button class="g" id="kn">Kosongkan</button></div>'+sh.map(function(c){return '<label class="it" style="margin:0;color:var(--tx);font-size:15px"><span>'+esc(c.nama)+'<small>'+esc(addr(c))+'</small></span><input type="checkbox" data-n="'+c.nik+'"'+(sel[c.nik]?' checked':'')+'></label>'}).join('')+(a.length>40?'<div class="mut">Menampilkan 40 pertama, gunakan pencarian.</div>':'')||'';
- if(!S.cust.length)$('kl').innerHTML='<span class="mut">Belum ada pelanggan. Tambahkan di menu Pelanggan.</span>';
- Array.prototype.forEach.call($('kl').querySelectorAll('input'),function(e){e.onchange=function(){if(e.checked)sel[e.dataset.n]=1;else delete sel[e.dataset.n];cards()}});
- if($('ka')){$('ka').onclick=function(){sh.forEach(function(c){sel[c.nik]=1});klist();cards()};$('kn').onclick=function(){sel={};klist();cards()}}}
+function klist(){var q=$('ks').value.toLowerCase(),a=S.cust.slice().reverse().filter(function(c){return !q||(c.nama+c.nik).toLowerCase().indexOf(q)>=0}),box=$('kl');
+ if(!S.cust.length){box.innerHTML='<span class="mut">Belum ada pelanggan. Tambahkan di menu Pelanggan.</span>';return}
+ box.innerHTML='<div class="row"><button class="g" id="ka">Pilih semua hasil</button><button class="g" id="kn">Kosongkan</button></div><div class="mut" style="margin-top:8px" id="kc">'+Object.keys(sel).length+' anggota dipilih</div>'+
+  paged('kar',a,function(c){return '<label class="it" style="margin:0;color:var(--tx);font-size:15px"><span>'+esc(c.nama)+'<small>'+esc(addr(c))+'</small></span><input type="checkbox" data-n="'+c.nik+'"'+(sel[c.nik]?' checked':'')+'></label>'});
+ bindPg(box,'kar',klist);
+ Array.prototype.forEach.call(box.querySelectorAll('input'),function(e){e.onchange=function(){if(e.checked)sel[e.dataset.n]=1;else delete sel[e.dataset.n];cards();$('kc').textContent=Object.keys(sel).length+' anggota dipilih'}});
+ $('ka').onclick=function(){a.forEach(function(c){sel[c.nik]=1});klist();cards()};$('kn').onclick=function(){sel={};klist();cards()}}
 function cards(){var l=S.cust.filter(function(c){return sel[c.nik]}).slice(0,100);$('cards').innerHTML=l.map(card).join('')}
 
 
