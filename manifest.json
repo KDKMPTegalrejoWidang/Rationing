@@ -1,6 +1,6 @@
 {
- "name": "Kontrol Pembelian Promo - Kopdes Merah Putih",
- "short_name": "Promo Kopdes",
+ "name": "Rationing Produk Subsidi - Kopdes Merah Putih",
+ "short_name": "Rationing",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
