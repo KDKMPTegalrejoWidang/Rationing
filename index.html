@@ -395,7 +395,7 @@ function gsSync(){if(!GS.on)return Promise.resolve(false);if(GS.busy)return GS.p
     if(!gsDiff().ops.length){var b4=hs(JSON.stringify([S.cust,S.trx,S.rules,S.set]));gsApply(r);GS.m=gsMarks();ch=b4!==hs(JSON.stringify([S.cust,S.trx,S.rules,S.set]));break}
    }
    try{localStorage.setItem(DK,JSON.stringify(S))}catch(e){}
-   GS.at=stamp();gsPersist();banner('Tersinkron dengan Google Sheet · '+GS.at,'ok');ok=true;
+   GS.at=stamp();gsPersist();banner('Tersinkron dengan Database · '+GS.at,'ok');ok=true;
    if(ch&&!GS.hold&&!editing())route();
   }catch(e){GS.err=String(e&&e.message||e);banner('Belum tersinkron ('+GS.err+'). Data aman di HP dan akan dikirim otomatis.','bad');clearTimeout(GS.t);GS.t=setTimeout(gsSync,30000)}
   GS.busy=false;return ok})();
@@ -423,7 +423,7 @@ function vSyn(){var d=GS.on?gsDiff().ops.length:0;
   $('sx').onclick=function(){var b=this;arm2(b,function(){GS.on=false;GS.m={cust:{},trx:{},cfg:''};gsPersist();banner('Sinkronisasi diputuskan. Data tetap ada di HP ini.','');vSyn()})}}
  else $('sc').onclick=function(){var u=$('gu').value.trim(),t=$('gt').value;if(!/^https:\/\//.test(u)||!t)return msg('Isi URL (diawali https://) dan kata sandi','bad');
   msg('Menghubungkan...','info');
-  gsConnect(u,t).then(function(r){banner('Tersinkron dengan Google Sheet · '+GS.at,'ok');route()}).catch(function(e){GS.on=false;GS.url='';GS.tok='';msg('Gagal: '+(e&&e.message||e)+'. Periksa URL dan kata sandi.','bad')})}}
+  gsConnect(u,t).then(function(r){banner('Tersinkron dengan Database · '+GS.at,'ok');route()}).catch(function(e){GS.on=false;GS.url='';GS.tok='';msg('Gagal: '+(e&&e.message||e)+'. Periksa URL dan kata sandi.','bad')})}}
 function arm2(b,fn){if(b.dataset.a){fn();return}b.dataset.a=1;b.textContent='Yakin putuskan?';setTimeout(function(){delete b.dataset.a;b.textContent='Putuskan sambungan'},3000)}
 var cm='';
 function stamp(){var d=new Date();return fmt(today())+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
