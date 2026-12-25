@@ -412,11 +412,14 @@ async function gsConnect(url,tok){
  return{server:(r.cust||[]).length,added:lc.length+lt.length}}
 function vSyn(){var d=GS.on?gsDiff().ops.length:0;
  $('app').innerHTML='<h1>Sinkronisasi</h1>'+(GS.on?
- '<div class="card"><b>Terhubung ke Google Sheet</b><div class="mut" style="margin:6px 0">Terakhir tersinkron: '+esc(GS.at||'belum')+'<br>Perubahan menunggu dikirim: '+d+'</div><button id="sn">Sinkronkan sekarang</button><div id="sm" class="st"></div><button id="sx" class="g">Putuskan sambungan</button></div>':
+ '<div class="card"><b>Terhubung ke Google Sheet</b><div class="mut" style="margin:6px 0">Terakhir tersinkron: '+esc(GS.at||'belum')+'<br>Perubahan menunggu dikirim: '+d+'</div><button id="sn">Sinkronkan sekarang</button><div id="sm" class="st"></div><button id="sx" class="g">Putuskan sambungan</button></div><div class="card"><b>Pasang di perangkat lain</b><div class="mut" style="margin:6px 0">Buka tautan ini sekali di perangkat lain, lalu data otomatis muncul. Tautan berisi kata sandi, jadi kirim hanya ke orang yang dipercaya.</div><textarea id="lk" readonly></textarea><div class="row"><button id="lc2">Salin tautan</button><button id="lw" class="g">Kirim via WhatsApp</button></div><div id="lm2" class="st"></div></div>':
  '<div class="card"><b>Hubungkan ke Google Sheet</b><label>Alamat aplikasi web (URL)</label><input id="gu" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"><label>Kata sandi (token)</label><input id="gt" type="password" autocomplete="off"><div id="sm" class="st"></div><button id="sc">Hubungkan dan uji</button></div>')+
  '<details class="card"><summary><b>Cara memasang (sekali saja)</b></summary><ol style="padding-left:18px;line-height:1.6"><li>Buka sheets.google.com dan buat spreadsheet baru.</li><li>Menu <b>Ekstensi &gt; Apps Script</b>. Hapus kode bawaan, tempel seluruh isi file <b>Code.gs</b>, lalu ganti kata sandi pada baris <b>TOKEN</b>.</li><li>Klik <b>Terapkan &gt; Penerapan baru</b>, jenis <b>Aplikasi web</b>. Jalankan sebagai: <b>Saya</b>. Yang memiliki akses: <b>Siapa saja</b>. Terapkan dan izinkan akses.</li><li>Salin <b>URL aplikasi web</b>, tempel di atas bersama kata sandi yang sama.</li></ol><div class="mut">Data NIK dan KK tersimpan di Google Sheet akun Anda. Jangan bagikan link sheet, URL, atau kata sandi ke sembarang orang.</div></details>';
  function msg(t,c){var m=$('sm');m.className='st '+c;m.textContent=t}
- if(GS.on){$('sn').onclick=function(){msg('Menyinkronkan...','info');gsSync().then(function(ok){if(ok)vSyn();else msg('Gagal: '+GS.err,'bad')})};
+ if(GS.on){var lnk=location.href.split('#')[0]+'#cfg='+btoa(unescape(encodeURIComponent(JSON.stringify({u:GS.url,t:GS.tok})))).replace(/\+/g,'-').replace(/\//g,'_');$('lk').value=lnk;
+  $('lc2').onclick=function(){var m=$('lm2');function ok(){m.className='st ok';m.textContent='Tautan disalin. Kirim ke perangkat lain dan buka sekali.'}function no(){$('lk').focus();$('lk').select();m.className='st info';m.textContent='Tidak bisa menyalin otomatis. Teks sudah terpilih: tekan lama lalu pilih Salin.'}try{navigator.clipboard.writeText(lnk).then(ok,no)}catch(e){no()}};
+  $('lw').onclick=function(){window.open('https://wa.me/?text='+encodeURIComponent('Tautan Rationing Produk Subsidi (rahasia, jangan dibagikan): '+lnk),'_blank')};
+  $('sn').onclick=function(){msg('Menyinkronkan...','info');gsSync().then(function(ok){if(ok)vSyn();else msg('Gagal: '+GS.err,'bad')})};
   $('sx').onclick=function(){var b=this;arm2(b,function(){GS.on=false;GS.m={cust:{},trx:{},cfg:''};gsPersist();banner('Sinkronisasi diputuskan. Data tetap ada di HP ini.','');vSyn()})}}
  else $('sc').onclick=function(){var u=$('gu').value.trim(),t=$('gt').value;if(!/^https:\/\//.test(u)||!t)return msg('Isi URL (diawali https://) dan kata sandi','bad');
   msg('Menghubungkan...','info');
@@ -449,7 +452,11 @@ function vCad(){
 $('mb').onclick=function(){dr(true)};$('ov').onclick=function(){dr(false)};$('nv').onclick=function(e){if(e.target.closest&&e.target.closest('a'))dr(false)};document.addEventListener('keydown',function(e){if(e.key==='Escape')dr(false)});
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&GS.on)gsSync()});window.addEventListener('online',function(){if(GS.on)gsSync()});
 if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
-window.addEventListener('hashchange',route);$('app').innerHTML='<div class="card">Memuat data...</div>';nav();initStore().then(function(){ST.ok=true;route()},function(){ST.ok=true;route()});
+window.addEventListener('hashchange',route);$('app').innerHTML='<div class="card">Memuat data...</div>';nav();
+function bootCfg(){var h=location.hash||'';if(h.indexOf('#cfg=')!==0)return null;try{var j=JSON.parse(decodeURIComponent(escape(atob(h.slice(5).replace(/-/g,'+').replace(/_/g,'/')))));history.replaceState(null,'',location.pathname+location.search);return j&&j.u&&j.t?j:null}catch(e){return null}}
+var BC=bootCfg();
+function afterInit(){ST.ok=true;route();if(BC&&!GS.on){banner('Menghubungkan ke Google Sheet...','');gsConnect(BC.u,BC.t).then(function(){route()}).catch(function(e){GS.on=false;banner('Gagal menghubungkan: '+(e&&e.message||e)+'. Buka Menu Sinkronisasi untuk mengisi manual.','bad')})}}
+initStore().then(afterInit,afterInit);
 </script>
 </body>
 </html>
