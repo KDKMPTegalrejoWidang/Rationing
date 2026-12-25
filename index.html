@@ -83,7 +83,7 @@ function load(){try{S=JSON.parse(localStorage.getItem(DK))}catch(e){S=null}
   S=def();if(o&&o.cust){S.cust=o.cust;S.trx=(o.trx||[]).filter(function(t){return t.prod!=='Beras'});
    (o.rules||[]).forEach(function(r){if(r.prod!=='Beras'&&r.prod!=='LPG 3 Kg')S.rules.push(r)});var l=(o.rules||[]).find(function(r){return r.prod==='LPG 3 Kg'});if(l)S.rules[0]=l}}
  if(!S.set)S.set=def().set}
-function save(){try{localStorage.setItem(DK,JSON.stringify(S))}catch(e){}if(DB&&ST.ok)sched()}
+function save(){try{localStorage.setItem(DK,JSON.stringify(S))}catch(e){}if(DB&&ST.ok)sched();if(GS.on)gsSched()}
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function dn(s){var p=s.split('-');return Date.UTC(+p[0],+p[1]-1,+p[2])/864e5}
@@ -123,11 +123,11 @@ function check(prod,nik,tgl,qty,ex){
  return{ok:true,cls:'ok',msg:'OK: boleh membeli. '+c.nama+' ('+addr(c)+')'};
 }
 
-var MENU=[['trx','Transaksi','\u{1F9FE}'],['cus','Pelanggan','\u{1F465}'],['prd','Produk','\u{1F4E6}'],['lap','Laporan','\u{1F4CA}'],['kar','Kartu','\u{1FAAA}'],['cad','Cadangan','\u{1F4BE}']];
+var MENU=[['trx','Transaksi','\u{1F9FE}'],['cus','Pelanggan','\u{1F465}'],['prd','Produk','\u{1F4E6}'],['lap','Laporan','\u{1F4CA}'],['kar','Kartu','\u{1FAAA}'],['syn','Sinkronisasi','\u2601\uFE0F'],['cad','Cadangan','\u{1F4BE}']];
 function nav(){$('nv').innerHTML=MENU.map(function(x){return '<a href="#'+x[0]+'" class="'+(tab===x[0]?'on':'')+'"><span>'+x[2]+'</span>'+x[1]+'</a>'}).join('')}
 function dr(on){$('dr').classList.toggle('on',on);$('ov').classList.toggle('on',on)}
-function route(){dr(false);if(!ST.ok)return;var h=location.hash.slice(1);tab=['trx','cus','prd','lap','kar','cad'].indexOf(h)>=0?h:'trx';nav();
- ({trx:vTrx,cus:vCus,prd:vPrd,lap:vLap,kar:vKar,cad:vCad})[tab]();window.scrollTo(0,0)}
+function route(){dr(false);if(!ST.ok)return;var h=location.hash.slice(1);tab=['trx','cus','prd','lap','kar','syn','cad'].indexOf(h)>=0?h:'trx';nav();
+ ({trx:vTrx,cus:vCus,prd:vPrd,lap:vLap,kar:vKar,syn:vSyn,cad:vCad})[tab]();window.scrollTo(0,0)}
 
 
 var PG={},SWW=140;
@@ -173,7 +173,8 @@ function vTrx(){
  ['t','p','n','q'].forEach(function(i){$(i).addEventListener('input',tupd)});
  $('cs').addEventListener('input',csr);$('hs').addEventListener('input',function(){pgState('trx').p=1;rec()});swipe($('rc'));
  $('bc').onclick=function(){tclr();tupd();$('s').className='st'};
- $('b').onclick=function(){var r=check($('p').value,$('n').value,$('t').value,+$('q').value,TE);if(!r.ok)return tupd();var was=TE;
+ $('b').onclick=async function(){if(GS.on){GS.hold=true;var s0=$('s');s0.className='st info';s0.textContent='Memeriksa data terbaru...';$('b').disabled=true;try{await gsSync()}catch(e){}GS.hold=false}
+  var r=check($('p').value,$('n').value,$('t').value,+$('q').value,TE);if(!r.ok)return tupd();var was=TE;
   if(TE){var t=S.trx.find(function(x){return x.id===TE});t.tgl=$('t').value;t.prod=$('p').value;t.nik=$('n').value;t.qty=+$('q').value}
   else S.trx.push({id:Date.now(),tgl:$('t').value,prod:$('p').value,nik:$('n').value,qty:+$('q').value});
   save();pgState('trx').p=1;tclr();tupd();rec();var s=$('s');s.className='st info';s.textContent=was?'Perubahan disimpan.':'Transaksi tersimpan.';$('n').focus()};
@@ -309,10 +310,10 @@ async function dbLoad(){
   DB=db;UID=id;return 'ok';
  }catch(e){return 'err'}}
 async function initStore(){
- load();var p=false;
+ load();gsLoadCfg();var p=false;
  try{if(navigator.storage&&navigator.storage.persist)p=await navigator.storage.persist()}catch(e){}
- banner(p?'Data tersimpan di HP ini (penyimpanan dilindungi)':'Data tersimpan di HP ini. Rutin pakai menu Cadangan.',p?'ok':'');
- ST.ok=true;
+ banner(GS.on?'Sinkronisasi Google Sheet aktif'+(GS.at?' · terakhir '+GS.at:''):(p?'Data tersimpan di HP ini (penyimpanan dilindungi)':'Data tersimpan di HP ini. Rutin pakai menu Cadangan.'),p||GS.on?'ok':'');
+ ST.ok=true;if(GS.on)setTimeout(gsSync,300);
 }
 var LF={a:'',b:'',p:'',i:false},LT='';
 function dus(c){return(c&&(c.alamat||'').trim())||'(alamat kosong)'}
@@ -366,6 +367,61 @@ function lap(){
   '\n\nPembeli paling sering:\n'+top.map(function(u,i){return (i+1)+'. '+u.nama+' ('+u.d+'): '+u.n+' kali, '+u.q+' jml'}).join('\n')+
   '\n\nPer dusun/alamat:\n'+dl.map(function(d,i){return (i+1)+'. '+d.name+': '+d.q+' ('+Object.keys(d.b).length+' pembeli)'}).join('\n');
 }
+
+var GS={url:'',tok:'',on:false,m:{cust:{},trx:{},cfg:''},busy:false,p:null,t:null,at:'',err:'',hold:false};
+function hs(s){var x=5381,i=s.length;while(i)x=(x*33)^s.charCodeAt(--i);return(x>>>0).toString(36)}
+function gsLoadCfg(){try{var c=JSON.parse(localStorage.getItem('kp_sync'));if(c&&c.url){GS.url=c.url;GS.tok=c.tok||'';GS.on=true;GS.m=c.m||GS.m;GS.at=c.at||''}}catch(e){}}
+function gsPersist(){try{if(GS.on)localStorage.setItem('kp_sync',JSON.stringify({url:GS.url,tok:GS.tok,m:GS.m,at:GS.at}));else localStorage.removeItem('kp_sync')}catch(e){}}
+function gsMarks(){var m={cust:{},trx:{},cfg:hs(JSON.stringify(cfgObj()))};S.cust.forEach(function(c){m.cust[c.nik]=hs(JSON.stringify(c))});S.trx.forEach(function(t){m.trx[t.id]=hs(JSON.stringify(t))});return m}
+function gsDiff(){var ops=[],mk=gsMarks(),o=GS.m;
+ S.cust.forEach(function(c){if(o.cust[c.nik]!==mk.cust[c.nik])ops.push({t:'cust.set',v:c})});
+ Object.keys(o.cust).forEach(function(k){if(!(k in mk.cust))ops.push({t:'cust.del',k:k})});
+ S.trx.forEach(function(t){if(o.trx[t.id]!==mk.trx[t.id])ops.push({t:'trx.set',v:t})});
+ Object.keys(o.trx).forEach(function(k){if(!(k in mk.trx))ops.push({t:'trx.del',k:k})});
+ if(o.cfg!==mk.cfg)ops.push({t:'cfg',v:cfgObj()});
+ return{ops:ops,mk:mk}}
+function gsCall(b){b.token=GS.tok;return fetch(GS.url,{method:'POST',body:JSON.stringify(b)}).then(function(r){return r.json()}).then(function(j){if(!j||!j.ok)throw new Error((j&&j.err)||'Respons tidak valid');return j})}
+function gsApply(r){S.cust=r.cust||[];S.trx=(r.trx||[]).sort(function(a,b){return a.id-b.id});if(r.cfg&&r.cfg.rules)S.rules=r.cfg.rules;if(r.cfg&&r.cfg.set)S.set=Object.assign(def().set,r.cfg.set)}
+function gsSched(){clearTimeout(GS.t);GS.t=setTimeout(gsSync,900)}
+function editing(){var a=document.activeElement;return !!(CE||TE||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))}
+function gsSync(){if(!GS.on)return Promise.resolve(false);if(GS.busy)return GS.p;GS.busy=true;banner('Menyinkronkan...','');
+ GS.p=(async function(){var ok=false,ch=false;
+  try{
+   for(var it=0;it<3;it++){
+    var d=gsDiff();
+    for(var i=0;i<d.ops.length;i+=250)await gsCall({action:'ops',ops:d.ops.slice(i,i+250)});
+    GS.m=d.mk;
+    var r=await gsCall({action:'all'});
+    if(!gsDiff().ops.length){var b4=hs(JSON.stringify([S.cust,S.trx,S.rules,S.set]));gsApply(r);GS.m=gsMarks();ch=b4!==hs(JSON.stringify([S.cust,S.trx,S.rules,S.set]));break}
+   }
+   try{localStorage.setItem(DK,JSON.stringify(S))}catch(e){}
+   GS.at=stamp();gsPersist();banner('Tersinkron dengan Google Sheet · '+GS.at,'ok');ok=true;
+   if(ch&&!GS.hold&&!editing())route();
+  }catch(e){GS.err=String(e&&e.message||e);banner('Belum tersinkron ('+GS.err+'). Data aman di HP dan akan dikirim otomatis.','bad');clearTimeout(GS.t);GS.t=setTimeout(gsSync,30000)}
+  GS.busy=false;return ok})();
+ return GS.p}
+async function gsConnect(url,tok){
+ GS.url=url;GS.tok=tok;GS.on=false;
+ var r=await gsCall({action:'all'});
+ var sc={},st={};(r.cust||[]).forEach(function(c){sc[c.nik]=1});(r.trx||[]).forEach(function(t){st[t.id]=1});
+ var lc=S.cust.filter(function(c){return !sc[c.nik]}),lt=S.trx.filter(function(t){return !st[t.id]}),hasCfg=!!(r.cfg&&r.cfg.rules);
+ gsApply(r);GS.m=gsMarks();if(!hasCfg)GS.m.cfg='';
+ S.cust=S.cust.concat(lc);S.trx=S.trx.concat(lt).sort(function(a,b){return a.id-b.id});
+ GS.on=true;gsPersist();try{localStorage.setItem(DK,JSON.stringify(S))}catch(e){}
+ await gsSync();
+ return{server:(r.cust||[]).length,added:lc.length+lt.length}}
+function vSyn(){var d=GS.on?gsDiff().ops.length:0;
+ $('app').innerHTML='<h1>Sinkronisasi</h1>'+(GS.on?
+ '<div class="card"><b>Terhubung ke Google Sheet</b><div class="mut" style="margin:6px 0">Terakhir tersinkron: '+esc(GS.at||'belum')+'<br>Perubahan menunggu dikirim: '+d+'</div><button id="sn">Sinkronkan sekarang</button><div id="sm" class="st"></div><button id="sx" class="g">Putuskan sambungan</button></div>':
+ '<div class="card"><b>Hubungkan ke Google Sheet</b><label>Alamat aplikasi web (URL)</label><input id="gu" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"><label>Kata sandi (token)</label><input id="gt" type="password" autocomplete="off"><div id="sm" class="st"></div><button id="sc">Hubungkan dan uji</button></div>')+
+ '<details class="card"><summary><b>Cara memasang (sekali saja)</b></summary><ol style="padding-left:18px;line-height:1.6"><li>Buka sheets.google.com dan buat spreadsheet baru.</li><li>Menu <b>Ekstensi &gt; Apps Script</b>. Hapus kode bawaan, tempel seluruh isi file <b>Code.gs</b>, lalu ganti kata sandi pada baris <b>TOKEN</b>.</li><li>Klik <b>Terapkan &gt; Penerapan baru</b>, jenis <b>Aplikasi web</b>. Jalankan sebagai: <b>Saya</b>. Yang memiliki akses: <b>Siapa saja</b>. Terapkan dan izinkan akses.</li><li>Salin <b>URL aplikasi web</b>, tempel di atas bersama kata sandi yang sama.</li></ol><div class="mut">Data NIK dan KK tersimpan di Google Sheet akun Anda. Jangan bagikan link sheet, URL, atau kata sandi ke sembarang orang.</div></details>';
+ function msg(t,c){var m=$('sm');m.className='st '+c;m.textContent=t}
+ if(GS.on){$('sn').onclick=function(){msg('Menyinkronkan...','info');gsSync().then(function(ok){if(ok)vSyn();else msg('Gagal: '+GS.err,'bad')})};
+  $('sx').onclick=function(){var b=this;arm2(b,function(){GS.on=false;GS.m={cust:{},trx:{},cfg:''};gsPersist();banner('Sinkronisasi diputuskan. Data tetap ada di HP ini.','');vSyn()})}}
+ else $('sc').onclick=function(){var u=$('gu').value.trim(),t=$('gt').value;if(!/^https:\/\//.test(u)||!t)return msg('Isi URL (diawali https://) dan kata sandi','bad');
+  msg('Menghubungkan...','info');
+  gsConnect(u,t).then(function(r){banner('Tersinkron dengan Google Sheet · '+GS.at,'ok');route()}).catch(function(e){GS.on=false;GS.url='';GS.tok='';msg('Gagal: '+(e&&e.message||e)+'. Periksa URL dan kata sandi.','bad')})}}
+function arm2(b,fn){if(b.dataset.a){fn();return}b.dataset.a=1;b.textContent='Yakin putuskan?';setTimeout(function(){delete b.dataset.a;b.textContent='Putuskan sambungan'},3000)}
 var cm='';
 function stamp(){var d=new Date();return fmt(today())+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 function okData(d){if(!d||!Array.isArray(d.cust)||!Array.isArray(d.trx)||!Array.isArray(d.rules))return false;
@@ -391,6 +447,7 @@ function vCad(){
   d.set=Object.assign(def().set,d.set||{});S=d;save();cm='Data dipulihkan: '+d.cust.length+' pelanggan, '+d.trx.length+' transaksi, '+d.rules.length+' produk.';vCad()};
 }
 $('mb').onclick=function(){dr(true)};$('ov').onclick=function(){dr(false)};$('nv').onclick=function(e){if(e.target.closest&&e.target.closest('a'))dr(false)};document.addEventListener('keydown',function(e){if(e.key==='Escape')dr(false)});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&GS.on)gsSync()});window.addEventListener('online',function(){if(GS.on)gsSync()});
 if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 window.addEventListener('hashchange',route);$('app').innerHTML='<div class="card">Memuat data...</div>';nav();initStore().then(function(){ST.ok=true;route()},function(){ST.ok=true;route()});
 </script>
