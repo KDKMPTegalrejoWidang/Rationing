@@ -502,6 +502,8 @@ function kkCands(line){
  line=line.replace(/\b(\d{4})[ \-.](\d{4})[ \-.](\d{4})[ \-.](\d{4})\b/g,'$1$2$3$4');
  while((m=re.exec(line))){var tok=m[0],dg=(tok.match(/\d/g)||[]).length;if(dg<12)continue;
   var v=tok.replace(/[OoQD]/g,'0').replace(/[Iil|]/g,'1').replace(/[Ss]/g,'5').replace(/B/g,'8').replace(/[Zz]/g,'2'),cut=false;
+  if(v.length>16&&/^[Iil|]/.test(tok))v=v.slice(1);
+  else if(v.length===17&&v[0]==='1'&&+v.slice(1,3)>=11)v=v.slice(1);
   if(v.length>16){v=v.slice(0,16);cut=true}
   out.push({v:v,i:m.index,e:m.index+tok.length,cut:cut})}
  return out}
@@ -552,18 +554,34 @@ function kkQual(cv){var w=Math.min(800,cv.width),h=Math.max(2,Math.round(cv.heig
  return{lap:s2/k-(s/k)*(s/k),mean:sum/n,contrast:hi-lo,lo:lo,hi:hi}}
 async function kkPrep(file){var bmp;
  try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){bmp=await new Promise(function(res,rej){var im=new Image();im.onload=function(){res(im)};im.onerror=function(){rej(new Error('File bukan gambar yang valid'))};im.src=URL.createObjectURL(file)})}
- var w=bmp.width,h=bmp.height,lg=Math.max(w,h),sc=lg<2000?2000/lg:(lg>2800?2800/lg:1),cv=document.createElement('canvas');cv.width=Math.round(w*sc);cv.height=Math.round(h*sc);
+ var w=bmp.width,h=bmp.height,lg=Math.max(w,h),sc=2800/lg,cv=document.createElement('canvas');cv.width=Math.round(w*sc);cv.height=Math.round(h*sc);
  var x=cv.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(bmp,0,0,cv.width,cv.height);
  var q=kkQual(cv);q.ow=w;q.oh=h;var jpg=cv.toDataURL('image/jpeg',0.85).split(',')[1];
  var id=x.getImageData(0,0,cv.width,cv.height),d=id.data,k=255/Math.max(1,q.hi-q.lo),i,g;
  for(i=0;i<d.length;i+=4){g=(0.299*d[i]+0.587*d[i+1]+0.114*d[i+2]-q.lo)*k;g=g<0?0:g>255?255:g;d[i]=d[i+1]=d[i+2]=g}
  x.putImageData(id,0,0);return{cv:cv,q:q,jpg:jpg}}
-function kkBin(cv){var w=cv.width,h=cv.height,id=cv.getContext('2d').getImageData(0,0,w,h),d=id.data,n=w*h,g=new Uint8Array(n),I=new Uint32Array((w+1)*(h+1)),i,j,row;
- for(i=0;i<n;i++)g[i]=d[i*4];
- for(j=0;j<h;j++){row=0;for(i=0;i<w;i++){row+=g[j*w+i];I[(j+1)*(w+1)+i+1]=I[j*(w+1)+i+1]+row}}
- var r=Math.max(8,Math.round(w/80)),out=document.createElement('canvas');out.width=w;out.height=h;var ox=out.getContext('2d'),od=ox.createImageData(w,h),o=od.data;
- for(j=0;j<h;j++){var y0=Math.max(0,j-r),y1=Math.min(h-1,j+r);for(i=0;i<w;i++){var x0=Math.max(0,i-r),x1=Math.min(w-1,i+r),cnt=(x1-x0+1)*(y1-y0+1),s=I[(y1+1)*(w+1)+x1+1]-I[y0*(w+1)+x1+1]-I[(y1+1)*(w+1)+x0]+I[y0*(w+1)+x0],v=g[j*w+i]>(s/cnt-12)?255:0,p=(j*w+i)*4;o[p]=o[p+1]=o[p+2]=v;o[p+3]=255}}
- ox.putImageData(od,0,0);return out}
+function kkClean(g,w,h,T){var n=w*h,o=new Uint8Array(n),i,j,k,I=new Float64Array((w+1)*(h+1)),r=Math.max(8,Math.round(w/80));
+ for(j=0;j<h;j++){var row=0;for(i=0;i<w;i++){row+=g[j*w+i];I[(j+1)*(w+1)+i+1]=I[j*(w+1)+i+1]+row}}
+ for(j=0;j<h;j++){var y0=Math.max(0,j-r),y1=Math.min(h,j+r+1);for(i=0;i<w;i++){var x0=Math.max(0,i-r),x1=Math.min(w,i+r+1),m=(I[y1*(w+1)+x1]-I[y0*(w+1)+x1]-I[y1*(w+1)+x0]+I[y0*(w+1)+x0])/((x1-x0)*(y1-y0));o[j*w+i]=g[j*w+i]<m-T?1:0}}
+ var er=new Uint8Array(n);
+ function scan(outer,inner,step,jump,min){for(var a=0;a<outer;a++){var s=0;for(var b=0;b<=inner;b++){if(b<inner&&o[a*jump+b*step])continue;if(b-s>min)for(k=s;k<b;k++)er[a*jump+k*step]=1;s=b+1}}}
+ scan(h,w,1,w,Math.round(w/20));scan(w,h,w,1,Math.round(w/32));
+ var out=new Uint8Array(n);for(j=0;j<h;j++)for(i=0;i<w;i++){var p=j*w+i,d=er[p]||(i>0&&er[p-1])||(i<w-1&&er[p+1])||(j>0&&er[p-w])||(j<h-1&&er[p+w]);out[p]=o[p]&&!d?0:255}
+ return out}
+function kkCanvas(cv,T){var w=cv.width,h=cv.height,d=cv.getContext('2d').getImageData(0,0,w,h).data,g=new Uint8Array(w*h),i;
+ for(i=0;i<w*h;i++)g[i]=d[i*4];
+ var p=kkClean(g,w,h,T),c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d'),id=x.createImageData(w,h),o=id.data;
+ for(i=0;i<w*h;i++){o[i*4]=o[i*4+1]=o[i*4+2]=p[i];o[i*4+3]=255}
+ x.putImageData(id,0,0);return c}
+async function kkNames(w,data,cv,p){
+ await w.setParameters({tessedit_pageseg_mode:'7'});
+ for(const l of data.lines||[]){
+  var n=l.words.findIndex(function(x){return /\d{12}/.test(x.text)});if(n<1)continue;
+  var c=kkCands(l.words[n].text)[0],m=c&&p.members.find(function(m){return m.nik===c.v});
+  var ws=l.words.slice(0,n).filter(function(x){return /[A-Za-z]{2}/.test(x.text)});if(!m||!ws.length)continue;
+  var b=l.words[n].bbox,x0=Math.max(0,ws[0].bbox.x0-6),y0=Math.max(0,b.y0-8),cw=ws[ws.length-1].bbox.x1+8-x0,ch=b.y1+8-y0;
+  var t=document.createElement('canvas');t.width=cw*2+60;t.height=ch*2+60;var x=t.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,t.width,t.height);x.drawImage(cv,x0,y0,cw,ch,30,30,cw*2,ch*2);
+  var nm=kkName((await w.recognize(t)).data.text).replace(/^([A-Z] |\. )+/,'');if(nm)m.nama=nm}}
 function kkWarn(q,conf,p){var w=[];
  if(q.lap<60)w.push('Foto tampak BURAM. Hasil bacaan kemungkinan banyak salah. Ambil ulang dengan kamera diam dan fokus.');
  else if(q.lap<250)w.push('Foto agak buram. Periksa semua angka dengan teliti.');
@@ -611,23 +629,20 @@ async function kkStart(f){
   var w=await Tesseract.createWorker('ind',1,{logger:function(m){if(m.status==='recognizing text')kkSt('Membaca teks... '+Math.round(m.progress*100)+'%'+note,'info',0.1+m.progress*0.85);else kkSt('Menyiapkan data bahasa...','info',0.07)}});
   var PS=window.Tesseract.PSM||{};
   await w.setParameters({tessedit_pageseg_mode:PS.SINGLE_BLOCK||'6',preserve_interword_spaces:'1'});
-  var r=await w.recognize(pr.cv),txt=r.data.text,conf=r.data.confidence,p1=parseKK(txt);
-  function good(p){return p.members.filter(function(m){return m.nik.length===16}).length}
-  var best=p1;
+  function good(p){return p.members.filter(function(m){return m.nik.length===16&&!m.cut}).length}
   function full(p){return p.kk&&p.alamat&&p.rt&&p.rw}
-  var all=[p1];
-  if(good(p1)<2||p1.notes.length||!full(p1)){
-   var bin=kkBin(pr.cv),ps=[['4','hitam-putih A'],['6','hitam-putih B']];
-   for(var pi=0;pi<ps.length;pi++){
-    kkSt('Mencoba cara baca lain ('+(pi+2)+' dari 3)...'+note,'info',0.5+pi*0.2);
-    await w.setParameters({tessedit_pageseg_mode:ps[pi][0]});
-    var r2=await w.recognize(bin),p2=parseKK(r2.data.text);all.push(p2);
-    if(good(p2)>good(best)||(good(p2)===good(best)&&p2.notes.length<best.notes.length)){best=p2;txt=r2.data.text;conf=r2.data.confidence}
-    if(good(best)>=2&&!best.notes.length&&full(best))break}}
-  var head={};['kk','alamat','rt','rw'].forEach(function(f){if(!best[f])all.some(function(p){return head[f]=p[f]})});
+  var clean=kkCanvas(pr.cv,25),ps=[[clean,'4'],[clean,'6'],[pr.cv,'4']],all=[],best=null,bd,txt,conf;
+  for(var pi=0;pi<ps.length;pi++){
+   if(pi)kkSt('Memeriksa ulang ('+(pi+1)+' dari 3)...'+note,'info',0.3+pi*0.2);
+   await w.setParameters({tessedit_pageseg_mode:ps[pi][1]});
+   var r=await w.recognize(ps[pi][0]),p=parseKK(r.data.text);all.push(p);
+   if(!best||good(p)>good(best)||(good(p)===good(best)&&p.notes.length<best.notes.length)){best=p;bd=r.data;txt=r.data.text;conf=r.data.confidence}}
+  kkSt('Membaca ulang kolom nama...'+note,'info',0.92);
+  try{await kkNames(w,bd,clean,best)}catch(e){}
+  var head={};['kk','alamat','rt','rw'].forEach(function(f){all.some(function(p){return head[f]=best[f]||p[f]})});
   try{await w.terminate()}catch(e){}
   kkFinish(txt,conf,pr.q,'mesin di perangkat');
-  if(KK){Object.keys(head).forEach(function(f){if(head[f])KK[f]=head[f]});kkRender()}
+  if(KK){Object.keys(head).forEach(function(f){if(head[f])KK[f]=head[f]});KK.rows.forEach(function(row){var m=best.members.find(function(m){return m.nik===row.nik});if(m)row.nama=m.nama});kkRender()}
  }catch(e){kkSt('Gagal membaca foto: '+(e&&e.message||e),'bad')}
  kbOff(false)}
 function kkRowSt(i){var r=KK.rows[i],c=0;KK.rows.forEach(function(x){if(x.nik&&x.nik===r.nik)c++});
