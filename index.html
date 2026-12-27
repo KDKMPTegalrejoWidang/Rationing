@@ -74,6 +74,7 @@ main{margin:0 auto 0 240px;max-width:1180px;padding:22px 28px}}
 .card.warn{background:#fffaeb;border-color:#f79009;color:#93370d}.warn ul{margin:6px 0 0;padding-left:18px}.warn li{margin:3px 0}@media (prefers-color-scheme:dark){.card.warn{background:#3a2a10;color:#fdb022}}
 .kr{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--bd)}.kr>input[type=checkbox]{margin-top:12px}.kst{font-size:12px;margin-top:4px;color:var(--mut)}.kst.bad{color:var(--bad);font-weight:600}.kst.ok{color:var(--ok)}
 @media print{@page{size:A4;margin:8mm}body{background:#fff}body *{visibility:hidden}#cards,#cards *,#lap,#lap *{visibility:visible}#cards,#lap{position:absolute;left:0;top:0}#cards{grid-template-columns:85.6mm 85.6mm}#lap{width:100%}}
+.man .kr>input[type=checkbox]{display:none}.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.pick button{margin:0;min-height:72px}.pick button[aria-pressed=false]{background:var(--card);color:var(--tx);border:1px solid var(--bd)}
 </style>
 </head>
 <body>
@@ -133,11 +134,11 @@ function check(prod,nik,tgl,qty,ex){
  return{ok:true,cls:'ok',msg:'OK: boleh membeli. '+c.nama+' ('+addr(c)+')'};
 }
 
-var MENU=[['trx','Transaksi','\u{1F9FE}'],['cus','Pelanggan','\u{1F465}'],['kk','Scan KK','\u{1F4C4}'],['prd','Produk','\u{1F4E6}'],['lap','Laporan','\u{1F4CA}'],['kar','Kartu','\u{1FAAA}'],['syn','Sinkronisasi','\u2601\uFE0F'],['sek','Keamanan','\u{1F512}'],['cad','Cadangan','\u{1F4BE}']];
+var MENU=[['trx','Transaksi','\u{1F9FE}'],['cus','Pelanggan','\u{1F465}'],['prd','Produk','\u{1F4E6}'],['lap','Laporan','\u{1F4CA}'],['kar','Kartu','\u{1FAAA}'],['syn','Sinkronisasi','\u2601\uFE0F'],['sek','Keamanan','\u{1F512}'],['cad','Cadangan','\u{1F4BE}']];
 function nav(){$('nv').innerHTML=MENU.map(function(x){return '<a href="#'+x[0]+'" class="'+(tab===x[0]?'on':'')+'"><span>'+x[2]+'</span>'+x[1]+'</a>'}).join('')}
 function dr(on){$('dr').classList.toggle('on',on);$('ov').classList.toggle('on',on)}
-function route(){dr(false);if(!ST.ok)return;var h=location.hash.slice(1);tab=['trx','cus','kk','prd','lap','kar','syn','sek','cad'].indexOf(h)>=0?h:'trx';nav();
- ({trx:vTrx,cus:vCus,kk:vKk,prd:vPrd,lap:vLap,kar:vKar,syn:vSyn,sek:vSek,cad:vCad})[tab]();window.scrollTo(0,0)}
+function route(){dr(false);if(!ST.ok)return;var h=location.hash.slice(1);tab=['trx','cus','prd','lap','kar','syn','sek','cad'].indexOf(h)>=0?h:'trx';nav();
+ ({trx:vTrx,cus:vCus,prd:vPrd,lap:vLap,kar:vKar,syn:vSyn,sek:vSek,cad:vCad})[tab]();window.scrollTo(0,0)}
 
 
 var PG={},SWW=140;
@@ -207,20 +208,15 @@ function rec(){var q=($('hs').value||'').toLowerCase().trim();
  Array.prototype.forEach.call(box.querySelectorAll('button[data-e]'),function(b){b.onclick=function(){var t=S.trx.find(function(x){return x.id==b.dataset.e});if(!t)return;
   TE=t.id;$('t').value=t.tgl;$('p').value=t.prod;$('n').value=t.nik;$('cs').value=cust(t.nik)?cust(t.nik).nama:t.nik;$('q').value=t.qty;$('b').textContent='Simpan Perubahan';$('bc').style.display='block';shut(box);tupd();window.scrollTo(0,0)}})}
 
+var MODE='';
 function vCus(){
  PG.cus=null;
- $('app').innerHTML='<h1>Data Pelanggan</h1><div class="cols"><div><div class="card"><label>NIK (16 digit)</label><input id="a1" inputmode="numeric" maxlength="16"><label>No KK (16 digit)</label><input id="a2" inputmode="numeric" maxlength="16">'+
- '<label>Nama</label><input id="a3"><label>Alamat (Dusun)</label><input id="a4"><div class="row"><div><label>RT</label><input id="a5" inputmode="numeric"></div><div><label>RW</label><input id="a6" inputmode="numeric"></div></div>'+
- '<div id="m" class="st"></div><button id="ad">Tambah Pelanggan</button><button id="ac" class="g" style="display:none">Batal ubah</button></div>'+
- '<div class="card"><label>Impor banyak data: tempel dari Excel, urutan NIK, No KK, Nama, Alamat, RT, RW (satu baris per orang)</label><textarea id="im"></textarea><button id="ib" class="g">Impor</button><button id="ex" class="g">Unduh CSV pelanggan</button></div></div>'+
+ $('app').innerHTML='<h1>Data Pelanggan</h1><div class="cols"><div><div class="pick"><button id="mf">\u{1F4F7} Daftar dari Foto KK</button><button id="mm">\u270D\uFE0F Isi Data Sendiri</button></div><div id="mode"></div>'+
+ '<details class="card"><summary><b>Impor dari Excel / unduh CSV</b></summary><label>Urutan: NIK, No KK, Nama, Alamat, RT, RW (satu baris per orang)</label><textarea id="im"></textarea><button id="ib" class="g">Impor</button><button id="ex" class="g">Unduh CSV pelanggan</button><div id="m" class="st"></div></details></div>'+
  '<div><input id="sr" placeholder="Cari nama / NIK / KK"><div class="card" id="ls" style="margin-top:10px"></div></div></div>';
  function note(t,c){var m=$('m');m.className='st '+c;m.textContent=t}
- ['a1','a2'].forEach(function(i){$(i).addEventListener('input',function(){this.value=this.value.replace(/\D/g,'')})});
- CE='';
- function clr(){for(var i=1;i<=6;i++)$('a'+i).value='';CE='';$('ad').textContent='Tambah Pelanggan';$('ac').style.display='none'}
- $('ac').onclick=function(){clr();$('m').className='st'};
- $('ad').onclick=function(){var v=[1,2,3,4,5,6].map(function(i){return $('a'+i).value.trim()});
-  var er=custSave(v,CE);if(er)return note(er,'bad');var was=CE;pgState('cus').p=1;clr();note(was?'Perubahan disimpan':'Pelanggan ditambahkan','ok');list()};
+ $('mf').onclick=function(){setMode('foto',true)};$('mm').onclick=function(){setMode('manual',true)};
+ setTimeout(function(){if($('mode'))setMode(KK?(KK.man?'manual':'foto'):'')},0);
  $('ib').onclick=function(){var ok=0,sk=0;$('im').value.split(/\n/).forEach(function(l){if(!l.trim())return;var f=l.split(/\t|;|,/).map(function(x){return x.trim()});
   if(/^\d{16}$/.test(f[0])&&/^\d{16}$/.test(f[1]||'')&&f[2]&&!cust(f[0])){S.cust.push({nik:f[0],kk:f[1],nama:f[2],alamat:f[3]||'',rt:f[4]||'',rw:f[5]||''});ok++}else sk++});
   save();$('im').value='';note('Berhasil '+ok+' data, dilewati '+sk+' baris (format salah, NIK dobel, atau baris judul)',ok?'ok':'bad');list()};
@@ -242,8 +238,7 @@ function list(){var q=$('sr').value.toLowerCase(),a=S.cust.slice().reverse().fil
  bindPg(box,'cus',list);
  each(box,function(b){b.onclick=function(){arm(b,function(){var c0=cust(b.dataset.d),i0=S.cust.indexOf(c0);S.cust=S.cust.filter(function(x){return x.nik!==b.dataset.d});save();list();toast('Pelanggan dihapus',function(){if(c0){S.cust.splice(Math.min(i0,S.cust.length),0,c0);save();list()}})})}});
  Array.prototype.forEach.call(box.querySelectorAll('button[data-e]'),function(b){b.onclick=function(){var c=cust(b.dataset.e);if(!c)return;CE=c.nik;
-  [c.nik,c.kk,c.nama,c.alamat,c.rt,c.rw].forEach(function(x,i){$('a'+(i+1)).value=x||''});$('ad').textContent='Simpan Perubahan';$('ac').style.display='block';
-  var m=$('m');m.className='st info';m.textContent='Mengubah data '+c.nama+'. Jika NIK diubah, riwayat transaksinya ikut diperbarui.';shut(box);window.scrollTo(0,0)}})}
+  CE=c.nik;KK={man:true,edit:true,kk:c.kk||'',alamat:c.alamat||'',rt:c.rt||'',rw:c.rw||'',rows:[{nik:c.nik,nama:c.nama,on:true,ex:false,old:c.nik}]};setMode('manual');shut(box);window.scrollTo(0,0)}})}
 
 var PER=[1,2,3,4,5,6,7,10,14,21,30];
 function perOpts(){return PER.map(function(x){return '<option>'+x+'</option>'}).join('')}
@@ -522,8 +517,9 @@ function parseKK(text){
  for(i=0;i<top.length;i++){var c=kkCands(top[i]);if(c.length&&(/\bno\b/i.test(top[i])||kkLine<0)){if(kkLine<0||/\bno\b/i.test(top[i])){res.kk=c[0].v;kkLine=i;if(/\bno\b/i.test(top[i]))break}}}
  var pad=function(x){return x?('000'+x).slice(-3):''};
  top.forEach(function(l){
-  if(!res.alamat&&/^\W*alamat\b/i.test(l)){var v=l.replace(/^\W*alamat\s*\W{0,3}\s*/i,'').replace(/\bRT\b.*$/i,'').replace(/[:;»|_]+$/,'').trim().toUpperCase();res.alamat=v}
-  if(!res.rt){var m=l.match(/RT\s*[\/\\.Il|]?\s*RW\W{0,3}(\d{1,3})\D{1,5}(\d{1,3})/i)||l.match(/RT\W{0,3}(\d{1,3})\D{0,6}RW\W{0,3}(\d{1,3})/i);if(m){res.rt=pad(m[1]);res.rw=pad(m[2])}}});
+  if(!res.alamat&&/^\W*alamat\b/i.test(l)){var v=l.replace(/^\W*alamat\s*\W{0,3}\s*/i,'').replace(/\s{4,}.*$/,'').replace(/\s*\b(k[ec]{1,2}ama\w*|kec\b|kabupa\w*|provin\w*|kode\s*pos|RT\b).*$/i,'').replace(/[:;»|_]+$/,'').trim().toUpperCase();res.alamat=v}
+  if(!res.rt){var D='([0-9OoDIl|]{1,3})',m=l.match(new RegExp('R[TI1]\\s*[\\/\\\\.Il|1]?\\s*RW[^0-9OoD]{0,40}'+D+'\\s*[\\/\\\\|,. -]{1,4}\\s*'+D,'i'));
+   if(m){var f=function(x){return pad(x.replace(/[OoD]/g,'0').replace(/[Il|]/g,'1'))};res.rt=f(m[1]);res.rw=f(m[2])}}});
  var body=hi>=0?lines.slice(hi+1):lines,seen={};
  var prev=[];
  body.forEach(function(l,idx){var c=kkCands(l);
@@ -577,16 +573,19 @@ function kkWarn(q,conf,p){var w=[];
  if(conf!=null&&conf<60)w.push('Tingkat keyakinan pembacaan rendah ('+Math.round(conf)+'%). Periksa semua data.');
  return w.concat(p.notes)}
 var KK=null,KKI=null;
-function vKk(){
- $('app').innerHTML='<h1>Scan Kartu Keluarga</h1><div class="card"><b>Baca otomatis dari foto</b><div class="mut" style="margin-top:4px">Foto seluruh KK secara mendatar, terang, tidak miring atau buram. Data <b>tidak disimpan</b> sebelum Anda memeriksa dan menekan Simpan.</div><input type="file" id="kf" accept="image/*" style="display:none"><button id="kb">Ambil foto atau pilih dari galeri</button><div id="kst" class="st"></div><div id="kpg" class="hb" style="display:none"><i style="width:0"></i></div><img id="kim" alt="" style="display:none;width:100%;max-height:260px;object-fit:contain;margin-top:10px;border-radius:8px;background:#fff"></div>'+
- '<div class="card"><b>Cara paling pasti: salin teks dari foto</b><ol style="padding-left:18px;line-height:1.55;margin:6px 0"><li>Buka foto KK di <b>Google Foto</b> atau aplikasi <b>Google Lens</b> (atau fitur &quot;salin teks dari gambar&quot; bawaan HP).</li><li>Pilih <b>Teks</b>, pilih semua teks, lalu <b>Salin</b>.</li><li>Tempel di kotak ini, lalu tekan Baca teks.</li></ol><div class="mut">Alternatif: unggah foto ke Google Drive, buka dengan Google Dokumen, lalu salin teksnya.</div><textarea id="kt" placeholder="Tempel teks hasil salinan di sini" style="min-height:110px;margin-top:8px"></textarea><button class="g" id="ktb">Baca teks yang ditempel</button></div>'+
- '<div id="kw"></div><div id="kres"></div><div id="kraw"></div>';
- $('kb').onclick=function(){$('kf').click()};
- $('kf').onchange=function(){var f=this.files&&this.files[0];this.value='';if(f)kkStart(f)};
- $('ktb').onclick=function(){var t=$('kt').value;if(!t.trim()){kkSt('Tempel teks hasil salinan terlebih dahulu.','bad');return}kkFinish(t,null,null,'teks yang ditempel')};
- if(KKI){var im=$('kim');im.src=KKI;im.style.display='block'}
- if(KK)kkRender();
-}
+function blank(){return{man:true,kk:'',alamat:'',rt:'',rw:'',rows:[{nik:'',nama:'',on:true,ex:false}]}}
+function setMode(m,fresh){
+ if(fresh){CE='';KK=m==='manual'?blank():null}
+ MODE=m;$('mf').setAttribute('aria-pressed',m==='foto');$('mm').setAttribute('aria-pressed',m==='manual');
+ if(!m){$('mode').innerHTML='';return}
+ $('mode').innerHTML=(m==='foto'?'<div class="card"><div class="mut">Foto seluruh KK secara mendatar, terang, dan tidak buram. Periksa hasilnya sebelum disimpan.</div><input type="file" id="kf" accept="image/*" capture="environment" style="display:none"><input type="file" id="kf2" accept="image/*" style="display:none"><button id="kb">Foto Langsung (buka kamera)</button><button id="kb2" class="g">Upload dari Penyimpanan HP</button><div id="kst" class="st"></div><div id="kpg" class="hb" style="display:none"><i style="width:0"></i></div><img id="kim" alt="" style="display:none;width:100%;max-height:260px;object-fit:contain;margin-top:10px;border-radius:8px;background:#fff"></div><div id="kw"></div>':'')+'<div id="kres"></div>'+(m==='foto'?'<details class="card"><summary><b>Hasil kurang tepat? Tempel teks dari Google Lens</b></summary><ol style="padding-left:18px;line-height:1.55;margin:6px 0"><li>Buka foto KK di <b>Google Foto</b> atau aplikasi <b>Google Lens</b> (atau fitur &quot;salin teks dari gambar&quot; bawaan HP).</li><li>Pilih <b>Teks</b>, pilih semua teks, lalu <b>Salin</b>.</li><li>Tempel di kotak ini, lalu tekan Baca teks.</li></ol><div class="mut">Alternatif: unggah foto ke Google Drive, buka dengan Google Dokumen, lalu salin teksnya.</div><textarea id="kt" placeholder="Tempel teks hasil salinan di sini" style="min-height:110px;margin-top:8px"></textarea><button class="g" id="ktb">Baca teks yang ditempel</button></details>'+'<div id="kraw"></div>':'');
+ if(m==='foto'){
+  $('kb').onclick=function(){$('kf').click()};$('kb2').onclick=function(){$('kf2').click()};
+  $('kf').onchange=$('kf2').onchange=function(){var f=this.files&&this.files[0];this.value='';if(f)kkStart(f)};
+  $('ktb').onclick=function(){var t=$('kt').value;if(!t.trim()){kkSt('Tempel teks hasil salinan terlebih dahulu.','bad');return}kkFinish(t,null,null,'teks yang ditempel')};
+  if(KKI){var im=$('kim');im.src=KKI;im.style.display='block'}}
+ if(KK)kkRender()}
+function kbOff(x){['kb','kb2','mf','mm'].forEach(function(i){if($(i))$(i).disabled=x})}
 function kkSt(t,c,p){var e=$('kst');if(!e)return;e.className='st '+(c||'info');e.textContent=t;var b=$('kpg');if(!b)return;if(p==null)b.style.display='none';else{b.style.display='block';b.firstChild.style.width=Math.round(p*100)+'%'}}
 function kkFinish(text,conf,q,eng){
  var p=parseKK(text);
@@ -600,12 +599,12 @@ function kkFinish(text,conf,q,eng){
  kkRender()}
 async function kkStart(f){
  KK=null;$('kres').innerHTML='';$('kw').innerHTML='';$('kraw').innerHTML='';
- if(KKI)URL.revokeObjectURL(KKI);KKI=URL.createObjectURL(f);var im=$('kim');im.src=KKI;im.style.display='block';$('kb').disabled=true;
+ if(KKI)URL.revokeObjectURL(KKI);KKI=URL.createObjectURL(f);var im=$('kim');im.src=KKI;im.style.display='block';kbOff(true);
  try{
   kkSt('Menyiapkan foto...','info',0.02);var pr=await kkPrep(f),note='';
   if(GS.on){
    try{kkSt('Membaca lewat Google Drive Anda (10-30 detik)...','info',0.15);var g=await gsCall({action:'ocr',image:pr.jpg,mime:'image/jpeg'});
-    if(g&&g.text&&parseKK(g.text).members.length){kkFinish(g.text,null,pr.q,'Google Drive');var kb0=$('kb');if(kb0)kb0.disabled=false;return}
+    if(g&&g.text&&parseKK(g.text).members.length){kkFinish(g.text,null,pr.q,'Google Drive');kbOff(false);return}
     note=' (Google Drive tidak menemukan NIK, dicoba mesin di perangkat)'}
    catch(e){note=' (Google Drive gagal: '+(e&&e.message||e)+'; dicoba mesin di perangkat)'}}
   kkSt('Menyiapkan mesin pembaca (sekali saja, butuh internet)...'+note,'info',0.05);await ocrLoad();
@@ -615,30 +614,34 @@ async function kkStart(f){
   var r=await w.recognize(pr.cv),txt=r.data.text,conf=r.data.confidence,p1=parseKK(txt);
   function good(p){return p.members.filter(function(m){return m.nik.length===16}).length}
   var best=p1;
-  if(good(p1)<2||p1.notes.length){
+  function full(p){return p.kk&&p.alamat&&p.rt&&p.rw}
+  var all=[p1];
+  if(good(p1)<2||p1.notes.length||!full(p1)){
    var bin=kkBin(pr.cv),ps=[['4','hitam-putih A'],['6','hitam-putih B']];
    for(var pi=0;pi<ps.length;pi++){
     kkSt('Mencoba cara baca lain ('+(pi+2)+' dari 3)...'+note,'info',0.5+pi*0.2);
     await w.setParameters({tessedit_pageseg_mode:ps[pi][0]});
-    var r2=await w.recognize(bin),p2=parseKK(r2.data.text);
+    var r2=await w.recognize(bin),p2=parseKK(r2.data.text);all.push(p2);
     if(good(p2)>good(best)||(good(p2)===good(best)&&p2.notes.length<best.notes.length)){best=p2;txt=r2.data.text;conf=r2.data.confidence}
-    if(good(best)>=2&&!best.notes.length)break}}
+    if(good(best)>=2&&!best.notes.length&&full(best))break}}
+  var head={};['kk','alamat','rt','rw'].forEach(function(f){if(!best[f])all.some(function(p){return head[f]=p[f]})});
   try{await w.terminate()}catch(e){}
-  kkFinish(txt,conf,pr.q,'mesin di perangkat')
+  kkFinish(txt,conf,pr.q,'mesin di perangkat');
+  if(KK){Object.keys(head).forEach(function(f){if(head[f])KK[f]=head[f]});kkRender()}
  }catch(e){kkSt('Gagal membaca foto: '+(e&&e.message||e),'bad')}
- var kb=$('kb');if(kb)kb.disabled=false}
+ kbOff(false)}
 function kkRowSt(i){var r=KK.rows[i],c=0;KK.rows.forEach(function(x){if(x.nik&&x.nik===r.nik)c++});
  if(r.nik.length!==16)return['NIK harus 16 digit ('+r.nik.length+'/16)','bad'];
  if(c>1)return['NIK dobel di daftar ini','bad'];
  if(!r.nama.trim())return['Nama belum diisi','bad'];
- if(r.ex)return['Sudah terdaftar. Jika dicentang, datanya diperbarui.','mut'];
- return['Baru','ok']}
+ if(r.ex&&!r.old)return['Sudah terdaftar. Jika dicentang, datanya diperbarui.','mut'];
+ return[r.old?'':'Baru','ok']}
 function kkRender(){var k=KK;if(!k||!$('kres'))return;
- $('kres').innerHTML='<div class="card"><b>Hasil bacaan</b><div class="mut">Periksa dan koreksi. Centang anggota yang akan disimpan.</div>'+
- '<label>No KK (16 digit)</label><input id="rk" inputmode="numeric" maxlength="16" value="'+esc(k.kk)+'"><label>Alamat (Dusun)</label><input id="ra" value="'+esc(k.alamat)+'">'+
+ $('kres').innerHTML='<div class="card'+(k.man?' man':'')+'"><b>'+(k.edit?'Ubah data':k.man?'Data keluarga':'Hasil bacaan')+'</b><div class="mut">'+(k.man?'Isi data sesuai Kartu Keluarga.':'Periksa dan koreksi. Centang anggota yang akan disimpan.')+'</div>'+
+ '<label>No KK (16 digit)</label><input id="rk" inputmode="numeric" maxlength="16" value="'+esc(k.kk)+'"><label>Alamat</label><input id="ra" value="'+esc(k.alamat)+'">'+
  '<div class="row"><div><label>RT</label><input id="rt" inputmode="numeric" value="'+esc(k.rt)+'"></div><div><label>RW</label><input id="rw" inputmode="numeric" value="'+esc(k.rw)+'"></div></div>'+
- '<div id="krows">'+k.rows.map(function(r,i){return '<div class="kr"><input type="checkbox" data-c="'+i+'"'+(r.on?' checked':'')+'><div style="flex:1;min-width:0"><input data-n="'+i+'" inputmode="numeric" maxlength="16" placeholder="NIK 16 digit" value="'+esc(r.nik)+'"><input data-m="'+i+'" placeholder="Nama" style="margin-top:6px" value="'+esc(r.nama)+'"><div class="kst" data-s="'+i+'"></div></div><button class="sm" data-x="'+i+'">&#10005;</button></div>'}).join('')+'</div>'+
- '<button class="g" id="kadd">+ Tambah anggota</button><div id="km" class="st"></div><button id="ksv">Simpan yang dicentang</button></div>';
+ '<div id="krows">'+k.rows.map(function(r,i){return '<div class="kr"><input type="checkbox" data-c="'+i+'"'+(r.on?' checked':'')+'><div style="flex:1;min-width:0"><input data-m="'+i+'" placeholder="Nama" value="'+esc(r.nama)+'"><input style="margin-top:6px" data-n="'+i+'" inputmode="numeric" maxlength="16" placeholder="NIK 16 digit" value="'+esc(r.nik)+'"><div class="kst" data-s="'+i+'"></div></div><button class="sm" data-x="'+i+'">&#10005;</button></div>'}).join('')+'</div>'+
+ (k.edit?'':'<button class="g" id="kadd">+ Anggota Keluarga</button>')+'<div id="km" class="st"></div><button id="ksv">'+(k.edit?'Simpan Perubahan':'Simpan')+'</button><button class="g" id="kno">Batal</button></div>';
  function paint(i){var e=document.querySelector('[data-s="'+i+'"]'),s=kkRowSt(i);if(e){e.textContent=s[0];e.className='kst '+s[1]}}
  KK.rows.forEach(function(_,i){paint(i)});
  $('rk').oninput=function(){this.value=this.value.replace(/\D/g,'');KK.kk=this.value};$('ra').oninput=function(){KK.alamat=this.value};$('rt').oninput=function(){KK.rt=this.value};$('rw').oninput=function(){KK.rw=this.value};
@@ -646,7 +649,8 @@ function kkRender(){var k=KK;if(!k||!$('kres'))return;
  Array.prototype.forEach.call(document.querySelectorAll('[data-n]'),function(e){e.oninput=function(){e.value=e.value.replace(/\D/g,'');var i=+e.dataset.n;KK.rows[i].nik=e.value;KK.rows[i].ex=!!cust(e.value);KK.rows.forEach(function(_,j){paint(j)})}});
  Array.prototype.forEach.call(document.querySelectorAll('[data-m]'),function(e){e.oninput=function(){var i=+e.dataset.m;KK.rows[i].nama=e.value;paint(i)}});
  Array.prototype.forEach.call(document.querySelectorAll('[data-x]'),function(e){e.onclick=function(){KK.rows.splice(+e.dataset.x,1);kkRender()}});
- $('kadd').onclick=function(){KK.rows.push({nik:'',nama:'',on:true,ex:false});kkRender()};
+ if($('kadd'))$('kadd').onclick=function(){KK.rows.push({nik:'',nama:'',on:true,ex:false});kkRender()};
+ $('kno').onclick=function(){KK=null;CE='';setMode('')};
  $('ksv').onclick=kkSave}
 function kkSave(){var k=KK,m=$('km'),er=[],sel=k.rows.filter(function(r){return r.on});
  function bad(t){m.className='st bad';m.innerHTML=t}
@@ -655,12 +659,11 @@ function kkSave(){var k=KK,m=$('km'),er=[],sel=k.rows.filter(function(r){return 
  var seen={};sel.forEach(function(r,i){var n='Anggota '+(k.rows.indexOf(r)+1)+': ';if(!/^\d{16}$/.test(r.nik))er.push(n+'NIK harus 16 digit');else if(seen[r.nik])er.push(n+'NIK dobel');seen[r.nik]=1;if(!r.nama.trim())er.push(n+'nama kosong')});
  if(er.length)return bad(er.slice(0,4).map(esc).join('<br>')+(er.length>4?'<br>...dan '+(er.length-4)+' masalah lain':''));
  var add=0,upd=0,fail='';
- sel.forEach(function(r){var old=cust(r.nik)?r.nik:'',e=custSave([r.nik,k.kk,r.nama.trim().toUpperCase(),k.alamat.trim().toUpperCase(),k.rt.trim(),k.rw.trim()],old);if(e)fail=e;else if(old)upd++;else add++});
+ sel.forEach(function(r){var old=r.old||(cust(r.nik)?r.nik:''),e=custSave([r.nik,k.kk,r.nama.trim().toUpperCase(),k.alamat.trim().toUpperCase(),k.rt.trim(),k.rw.trim()],old);if(e)fail=e;else if(old)upd++;else add++});
  if(fail)return bad(esc(fail));
- pgState('cus').p=1;KK=null;if(KKI){URL.revokeObjectURL(KKI);KKI=null}
- $('kres').innerHTML='<div class="card"><div class="st ok">Tersimpan: '+add+' anggota baru'+(upd?', '+upd+' diperbarui':'')+'. Total pelanggan sekarang '+S.cust.length+'.</div><button id="knx">Scan KK berikutnya</button></div>';
- $('kw').innerHTML='';var im=$('kim');if(im)im.style.display='none';kkSt('Selesai.','ok');var b=$('kpg');if(b)b.style.display='none';
- $('knx').onclick=function(){vKk()};toast(add+' anggota keluarga disimpan')}
+ var msg=k.edit?'Perubahan disimpan':add+' anggota baru disimpan'+(upd?', '+upd+' diperbarui':'');
+ pgState('cus').p=1;KK=null;CE='';if(KKI){URL.revokeObjectURL(KKI);KKI=null}
+ setMode('');list();toast(msg)}
 var cm='';
 function stamp(){var d=new Date();return fmt(today())+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 function okData(d){if(!d||!Array.isArray(d.cust)||!Array.isArray(d.trx)||!Array.isArray(d.rules))return false;
