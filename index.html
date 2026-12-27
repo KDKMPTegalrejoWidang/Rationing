@@ -7,196 +7,158 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{
-  --bg:#fbf4f4;
-  --card:#fff;
-  --tx:#1b1f24;
-  --mut:#6b7280;
-  --bd:#e5d3d4;
-  --pri:#c8102e;
-  --pri-dark:#9e0b22;
-  --ok:#0a7a3d;
-  --okb:#d8f3e3;
-  --bad:#b42318;
-  --badb:#fde4e1;
-  --hh:66px;
-  box-sizing:border-box;
+  --bg:#fbf4f4;--card:#fff;--tx:#1b1f24;--mut:#6b7280;--bd:#e5d3d4;
+  --pri:#c8102e;--pri-dark:#9e0b22;--ok:#0a7a3d;--okb:#d8f3e3;
+  --bad:#b42318;--badb:#fde4e1;--hh:66px;box-sizing:border-box;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --bg:#1a1214;
-    --card:#261a1c;
-    --tx:#f3ecec;
-    --mut:#b09a9c;
-    --bd:#4a3437;
-    --pri:#e8404f;
-    --pri-dark:#ff5968;
-    --ok:#5fd68d;
-    --okb:#12341f;
-    --bad:#ff8a7e;
-    --badb:#40191a;
+    --bg:#1a1214;--card:#261a1c;--tx:#f3ecec;--mut:#b09a9c;--bd:#4a3437;
+    --pri:#e8404f;--pri-dark:#ff5968;--ok:#5fd68d;--okb:#12341f;--bad:#ff8a7e;--badb:#40191a;
   }
 }
 *{box-sizing:inherit}
 body{
-  margin:0;
-  background-color:var(--bg);
+  margin:0;background:var(--bg);color:var(--tx);
   padding-top:calc(var(--hh) + env(safe-area-inset-top,0px));
-  color:var(--tx);
-  font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
-  padding-bottom:34px;
+  padding-bottom:40px;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
 }
 header{
-  position:fixed;
-  top:0;left:0;right:0;z-index:100;
+  position:fixed;top:0;left:0;right:0;z-index:100;
   height:calc(var(--hh) + env(safe-area-inset-top,0px));
   padding:env(safe-area-inset-top,0px) 14px 0;
-  background:var(--card);color:var(--tx);
-  display:flex;align-items:center;gap:10px;
-  border-bottom:4px solid var(--pri);
-  box-shadow:0 2px 8px rgba(0,0,0,0.1);
+  background:var(--card);border-bottom:4px solid var(--pri);
+  display:flex;align-items:center;gap:10px;box-shadow:0 2px 8px rgba(0,0,0,.08);
+}
+.burger{
+  width:40px;height:40px;margin:0;padding:0;border-radius:8px;
+  background:transparent;color:var(--tx);border:1px solid var(--bd);font-size:20px;flex:0 0 auto;
 }
 header b{font-size:15px;line-height:1.15;display:block}
-header span{font-size:12px;color:var(--pri);font-weight:700}
+header span{font-size:11px;color:var(--pri);font-weight:700}
 
-main{max-width:680px;margin:0 auto;padding:14px}
-h1{font-size:18px;margin:4px 0 12px;color:var(--pri);display:inline-block;background:var(--card);padding:5px 14px;border-radius:8px;border:1px solid var(--bd)}
-h2{font-size:16px;margin:0 0 6px}
-
-.nav-tabs{display:flex;gap:8px;margin-bottom:14px}
-.nav-tab{
-  flex:1;margin-top:0;padding:10px 12px;border-radius:10px;
-  background:var(--card);color:var(--tx);border:1px solid var(--bd);
-  font-weight:700;font-size:14px;cursor:pointer;
+/* Drawer & Backdrop */
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:190;display:none}
+.backdrop.open{display:block}
+aside.drawer{
+  position:fixed;top:0;left:0;bottom:0;width:270px;z-index:200;
+  background:var(--card);border-right:1px solid var(--bd);padding:16px;
+  transform:translateX(-100%);transition:transform .2s ease;display:flex;flex-direction:column;gap:6px;
 }
-.nav-tab.active{background:var(--pri);color:#fff;border-color:var(--pri)}
+aside.drawer.open{transform:translateX(0)}
+.drawer-title{font-weight:800;color:var(--pri);padding:6px 8px 12px;border-bottom:1px solid var(--bd);margin-bottom:6px}
+.nav-item{
+  width:100%;margin:0;justify-content:flex-start;background:transparent;color:var(--tx);
+  border-radius:8px;padding:11px 12px;font-weight:600;
+}
+.nav-item.active{background:var(--pri);color:#fff}
 
-.view-section{display:none}
-.view-section.active{display:block}
+main{max-width:720px;margin:0 auto;padding:14px}
+h1{font-size:18px;margin:4px 0 12px;color:var(--pri);display:inline-block;background:var(--card);padding:6px 14px;border-radius:8px;border:1px solid var(--bd)}
+h2{font-size:16px;margin:0 0 6px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:14px}
+.view{display:none}.view.active{display:block}
 
-.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,0.05)}
-label{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px}
-input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:10px;transition:border-color 0.2s}
-input:focus,textarea:focus{outline:none;border-color:var(--pri)}
-
+label{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px;font-weight:600}
+input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:10px}
 .row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
-button{font:inherit;border:0;border-radius:8px;padding:12px 14px;background:var(--pri);color:#fff;font-weight:600;width:100%;margin-top:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+button{font:inherit;border:0;border-radius:8px;padding:12px 14px;background:var(--pri);color:#fff;font-weight:600;width:100%;margin-top:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
 button:hover{background:var(--pri-dark)}
-button:disabled{opacity:.5;cursor:not-allowed}
+button:disabled{opacity:.45;cursor:not-allowed}
 button.sec{background:transparent;color:var(--pri);border:1px solid var(--pri)}
-button.sec:hover{background:rgba(200,16,46,0.05)}
-
-/* Scanner UI */
-.scanner-container{position:relative;width:100%;background:#000;border-radius:10px;overflow:hidden;margin-bottom:12px;aspect-ratio:4/3;display:none}
-video{width:100%;height:100%;object-fit:cover}
-.overlay-guide{position:absolute;inset:0;border:20px solid rgba(0,0,0,0.6);display:flex;flex-direction:column;justify-content:center;align-items:center;pointer-events:none}
-.box-target{width:85%;height:75%;border:2px dashed #00ff00;border-radius:6px;box-shadow:0 0 0 999px rgba(0,0,0,0.3);position:relative}
-.box-target::after{content:"POSISIKAN KARTU KELUARGA DI SINI";position:absolute;bottom:10px;left:50%;transform:translateX(-50%);color:#00ff00;font-size:10px;font-weight:bold;white-space:nowrap;background:rgba(0,0,0,0.7);padding:4px 8px;border-radius:4px}
-.scan-ctrl{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.scan-ctrl button{flex:1;min-width:140px;margin-top:0}
-
-.ocr-status{padding:10px;border-radius:8px;font-size:13px;margin:10px 0;display:none;font-weight:500}
-.st-info{background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd}
-.st-success{background:var(--okb);color:var(--ok);border:1px solid var(--ok)}
-.st-error{background:var(--badb);color:var(--bad);border:1px solid var(--bad)}
-
-#preview-canvas{display:none;width:100%;border-radius:8px;margin-top:8px;border:1px solid var(--bd)}
 
 /* Kartu Anggota Data Pelanggan */
 .member-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
-.member-card{
-  border:1px solid var(--bd);
-  border-radius:10px;
-  padding:10px 12px;
-  background:var(--bg);
-}
+.member-card{border:1px solid var(--bd);border-radius:10px;padding:10px 12px;background:var(--bg)}
 .member-top{display:flex;align-items:flex-start;gap:10px}
-.member-check{
-  width:20px;height:20px;margin-top:10px;
-  accent-color:var(--pri);cursor:pointer;flex:0 0 auto;
-}
+.member-check{width:20px;height:20px;margin-top:10px;accent-color:var(--pri);cursor:pointer;flex:0 0 auto}
 .member-fields{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
-.btn-remove-member{
-  width:34px;height:34px;margin-top:2px;padding:0;
-  border-radius:8px;background:transparent;color:var(--mut);
-  border:1px solid var(--bd);font-size:18px;line-height:1;flex:0 0 auto;
-}
+.btn-remove-member{width:34px;height:34px;margin-top:2px;padding:0;border-radius:8px;background:transparent;color:var(--mut);border:1px solid var(--bd);font-size:18px;line-height:1;flex:0 0 auto}
 .btn-remove-member:hover{background:var(--badb);color:var(--bad);border-color:var(--bad)}
 .nik-hint{font-size:12px;color:var(--mut);margin:6px 0 0 30px}
 .nik-hint.ok{color:var(--ok);font-weight:600}
 .nik-hint.bad{color:var(--bad)}
 
-.kk-item{border:1px solid var(--bd);border-radius:10px;padding:12px;margin-bottom:10px;background:var(--bg)}
-.kk-item-head{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
-.kk-item-meta{font-size:12px;color:var(--mut);margin-top:4px}
-.kk-item-actions{display:flex;gap:6px;margin-top:8px}
-.kk-item-actions button{margin-top:0;padding:7px 10px;font-size:12px;width:auto}
+/* Scanner & Status */
+.scanner-container{position:relative;width:100%;background:#000;border-radius:10px;overflow:hidden;margin:10px 0;aspect-ratio:4/3;display:none}
+video{width:100%;height:100%;object-fit:cover}
+.status{padding:10px;border-radius:8px;font-size:13px;margin:10px 0;display:none}
+.st-info{background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd}
+.st-ok{background:var(--okb);color:var(--ok);border:1px solid var(--ok)}
+.st-bad{background:var(--badb);color:var(--bad);border:1px solid var(--bad)}
 
-details summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--mut)}
-pre#raw-ocr{white-space:pre-wrap;word-break:break-word;font-size:12px;background:var(--bg);padding:10px;border-radius:8px;border:1px solid var(--bd);margin-top:8px}
+.list-item{border:1px solid var(--bd);border-radius:10px;padding:12px;margin-bottom:10px;background:var(--bg)}
+.list-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.meta{font-size:12px;color:var(--mut);margin-top:4px}
+.actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.actions button{margin-top:0;padding:7px 10px;font-size:12px;width:auto}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px;text-align:center}
+.stat b{font-size:18px;display:block;color:var(--pri)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js"></script>
 </head>
 <body>
 
 <header>
+  <button type="button" class="burger" id="btn-drawer" aria-label="Buka menu">☰</button>
   <div>
-    <b>Kopdes Merah Putih</b>
-    <span>RATIONING SUBSIDI • KDKMP TEGALREJO</span>
+    <b>Rationing Produk Subsidi</b>
+    <span>KOPERASI DESA MERAH PUTIH • TEGALREJO</span>
   </div>
 </header>
 
+<div class="backdrop" id="backdrop"></div>
+<aside class="drawer" id="drawer" aria-label="Navigasi menu">
+  <div class="drawer-title">Menu Utama</div>
+  <button type="button" class="nav-item active" data-view="rationing">Penyaluran Subsidi</button>
+  <button type="button" class="nav-item" data-view="pelanggan">Data Pelanggan</button>
+  <button type="button" class="nav-item" data-view="scanner">Scanner KK (OCR)</button>
+  <button type="button" class="nav-item" data-view="riwayat">Riwayat &amp; Rekap</button>
+  <button type="button" class="nav-item" data-view="pengaturan">Sinkronisasi &amp; Backup</button>
+</aside>
+
 <main>
-  <nav class="nav-tabs" aria-label="Menu utama">
-    <button type="button" class="nav-tab active" data-tab="scanner">Scanner KK</button>
-    <button type="button" class="nav-tab" data-tab="pelanggan">Data Pelanggan</button>
-  </nav>
-
-  <!-- VIEW 1: SCANNER KK -->
-  <section id="view-scanner" class="view-section active" data-view="scanner">
-    <h1>Scanner Dokumen Kartu Keluarga</h1>
-
+  <!-- 1. PENYALURAN SUBSIDI -->
+  <section id="view-rationing" class="view active">
+    <h1>Penyaluran Subsidi</h1>
     <div class="card">
-      <h2>Ambil Foto atau Unggah Dokumen KK</h2>
-      <p style="font-size:12px;color:var(--mut);margin:0;">
-        Pastikan pencahayaan cukup terang, kamera fokus, dan seluruh lembar KK berada di dalam bingkai.
-      </p>
-
-      <div class="scanner-container" id="scanner-box">
-        <video id="video" autoplay playsinline></video>
-        <div class="overlay-guide">
-          <div class="box-target"></div>
-        </div>
+      <div class="stats">
+        <div class="stat"><b id="stat-kk">0</b><span class="meta">KK Terdaftar</span></div>
+        <div class="stat"><b id="stat-nik">0</b><span class="meta">NIK Aktif</span></div>
+        <div class="stat"><b id="stat-tx">0</b><span class="meta">Transaksi</span></div>
       </div>
-
-      <div class="scan-ctrl">
-        <button type="button" id="btn-start-cam" class="sec">Gunakan Kamera</button>
-        <button type="button" id="btn-capture" style="display:none;">Ambil Foto &amp; Scan</button>
-        <button type="button" id="btn-upload" class="sec" onclick="document.getElementById('file-input').click()">Unggah Gambar KK</button>
-        <input type="file" id="file-input" accept="image/*" style="display:none;">
-      </div>
-
-      <div id="ocr-status" class="ocr-status"></div>
-      <canvas id="preview-canvas"></canvas>
     </div>
-
     <div class="card">
-      <details>
-        <summary>Lihat teks mentah hasil bacaan</summary>
-        <pre id="raw-ocr">-</pre>
-      </details>
+      <h2>Catat Pengambilan</h2>
+      <form id="tx-form">
+        <label for="tx-nik">Pilih Penerima (NIK / Nama / No KK)</label>
+        <select id="tx-nik" required></select>
+        <div class="row">
+          <div>
+            <label for="tx-produk">Produk Subsidi</label>
+            <select id="tx-produk">
+              <option value="LPG 3kg">LPG 3kg Melon</option>
+              <option value="Beras SPHP 5kg">Beras SPHP 5kg</option>
+            </select>
+          </div>
+          <div>
+            <label for="tx-qty">Jumlah</label>
+            <input type="number" id="tx-qty" min="1" value="1" required>
+          </div>
+        </div>
+        <button type="submit">Simpan Transaksi</button>
+      </form>
+      <div id="tx-status" class="status"></div>
     </div>
   </section>
 
-  <!-- VIEW 2: DATA PELANGGAN -->
-  <section id="view-pelanggan" class="view-section" data-view="pelanggan">
+  <!-- 2. DATA PELANGGAN -->
+  <section id="view-pelanggan" class="view">
     <h1>Data Pelanggan</h1>
-
     <div class="card">
       <h2>Hasil bacaan / Tambah KK</h2>
-      <p style="font-size:12px;color:var(--mut);margin:0 0 8px;">
-        Periksa dan koreksi. Centang anggota yang akan disimpan.
-      </p>
-
+      <p class="meta" style="margin:0 0 8px;">Periksa dan koreksi. Centang anggota yang akan disimpan.</p>
       <form id="pelanggan-form">
         <label for="plg-no-kk">No KK (16 digit)</label>
         <input type="text" id="plg-no-kk" inputmode="numeric" maxlength="16" placeholder="3273011204120003">
@@ -218,10 +180,9 @@ pre#raw-ocr{white-space:pre-wrap;word-break:break-word;font-size:12px;background
         <div id="plg-member-list" class="member-list"></div>
 
         <button type="button" id="plg-btn-add" class="sec">+ Tambah anggota</button>
-        <button type="submit" id="plg-btn-save">Simpan yang dicentang</button>
+        <button type="submit">Simpan yang dicentang</button>
       </form>
-
-      <div id="plg-status" class="ocr-status"></div>
+      <div id="plg-status" class="status"></div>
     </div>
 
     <div class="card">
@@ -229,205 +190,100 @@ pre#raw-ocr{white-space:pre-wrap;word-break:break-word;font-size:12px;background
       <div id="plg-saved-list"></div>
     </div>
   </section>
+
+  <!-- 3. SCANNER KK -->
+  <section id="view-scanner" class="view">
+    <h1>Scanner Dokumen KK</h1>
+    <div class="card">
+      <h2>Ambil Foto atau Unggah</h2>
+      <div class="scanner-container" id="scanner-box">
+        <video id="video" autoplay playsinline></video>
+      </div>
+      <div class="row">
+        <button type="button" id="btn-cam" class="sec">Gunakan Kamera</button>
+        <button type="button" id="btn-snap" style="display:none;">Ambil &amp; Scan</button>
+        <button type="button" id="btn-upload" class="sec">Unggah Gambar</button>
+      </div>
+      <input type="file" id="file-input" accept="image/*" style="display:none;">
+      <canvas id="preview-canvas" style="display:none;width:100%;margin-top:10px;border-radius:8px;"></canvas>
+      <div id="ocr-status" class="status"></div>
+      <details style="margin-top:10px;">
+        <summary class="meta">Lihat teks mentah hasil bacaan</summary>
+        <pre id="raw-ocr" class="meta" style="white-space:pre-wrap;">-</pre>
+      </details>
+    </div>
+  </section>
+
+  <!-- 4. RIWAYAT & REKAP -->
+  <section id="view-riwayat" class="view">
+    <h1>Riwayat &amp; Rekap</h1>
+    <div class="card">
+      <h2>Daftar Transaksi</h2>
+      <div id="tx-list"></div>
+    </div>
+  </section>
+
+  <!-- 5. SINKRONISASI & BACKUP -->
+  <section id="view-pengaturan" class="view">
+    <h1>Sinkronisasi &amp; Backup</h1>
+    <div class="card">
+      <label for="gas-url">Endpoint Google Apps Script (Opsional)</label>
+      <input type="url" id="gas-url" placeholder="https://script.google.com/macros/s/.../exec">
+      <div class="actions">
+        <button type="button" id="btn-save-gas">Simpan Endpoint</button>
+        <button type="button" class="sec" id="btn-sync-gas">Kirim Pelanggan ke Sheets</button>
+        <button type="button" class="sec" id="btn-export-json">Export JSON</button>
+      </div>
+      <div id="cfg-status" class="status"></div>
+    </div>
+  </section>
 </main>
 
 <script>
 (() => {
-  const STORAGE_KEY = 'kdmp_rationing_pelanggan_v1';
+  const KEY_PLG = 'kdmp_rationing_pelanggan_v1';
+  const KEY_TX  = 'kdmp_rationing_tx_v1';
+  const KEY_GAS = 'kdmp_rationing_gas_url_v1';
 
-  // Navigasi Tab
-  const tabs = [...document.querySelectorAll('.nav-tab')];
-  const views = [...document.querySelectorAll('.view-section')];
+  // Drawer & View Router (tidak menimpa hash)
+  const drawer = document.getElementById('drawer');
+  const backdrop = document.getElementById('backdrop');
+  const navItems = [...document.querySelectorAll('.nav-item')];
+  const views = [...document.querySelectorAll('.view')];
 
-  function switchTab(tabName) {
-    tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === tabName));
-    views.forEach(v => v.classList.toggle('active', v.dataset.view === tabName));
-    if (tabName !== 'scanner') stopCamera();
-    location.hash = tabName === 'pelanggan' ? '#/pelanggan' : '#/';
+  function openDrawer(open) {
+    drawer.classList.toggle('open', open);
+    backdrop.classList.toggle('open', open);
+  }
+  function showView(name) {
+    navItems.forEach(b => b.classList.toggle('active', b.dataset.view === name));
+    views.forEach(v => v.classList.toggle('active', v.id === `view-${name}`));
+    if (name !== 'scanner') stopCamera();
+    openDrawer(false);
   }
 
-  tabs.forEach(tab => tab.addEventListener('click', () => switchTab(tab.dataset.tab)));
-  if (location.hash.includes('pelanggan')) switchTab('pelanggan');
+  document.getElementById('btn-drawer').addEventListener('click', () => openDrawer(true));
+  backdrop.addEventListener('click', () => openDrawer(false));
+  navItems.forEach(b => b.addEventListener('click', () => showView(b.dataset.view)));
 
-  // Scanner & OCR
-  const video = document.getElementById('video');
-  const scannerBox = document.getElementById('scanner-box');
-  const btnStartCam = document.getElementById('btn-start-cam');
-  const btnCapture = document.getElementById('btn-capture');
-  const fileInput = document.getElementById('file-input');
-  const ocrStatus = document.getElementById('ocr-status');
-  const canvas = document.getElementById('preview-canvas');
-  const ctx = canvas.getContext('2d');
-  const rawOcrEl = document.getElementById('raw-ocr');
+  // Storage helpers
+  const loadJson = (k, fb) => { try { return JSON.parse(localStorage.getItem(k) || JSON.stringify(fb)); } catch { return fb; } };
+  const saveJson = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+  const setStatus = (el, msg, type = 'info') => {
+    el.textContent = msg;
+    el.className = `status st-${type === 'success' ? 'ok' : type === 'error' ? 'bad' : 'info'}`;
+    el.style.display = 'block';
+  };
 
-  let stream = null;
-
-  function showOcrStatus(msg, type = 'info') {
-    ocrStatus.textContent = msg;
-    ocrStatus.className = `ocr-status st-${type}`;
-    ocrStatus.style.display = 'block';
-  }
-
-  function stopCamera() {
-    if (stream) {
-      stream.getTracks().forEach(t => t.stop());
-      stream = null;
-    }
-    scannerBox.style.display = 'none';
-    btnCapture.style.display = 'none';
-    btnStartCam.textContent = 'Gunakan Kamera';
-  }
-
-  btnStartCam.addEventListener('click', async () => {
-    try {
-      stopCamera();
-      stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } }
-      });
-      video.srcObject = stream;
-      scannerBox.style.display = 'block';
-      btnCapture.style.display = 'flex';
-      btnStartCam.textContent = 'Reset Kamera';
-      showOcrStatus('Kamera aktif. Sejajarkan KK di dalam bingkai, lalu ketuk "Ambil Foto & Scan".', 'info');
-    } catch {
-      showOcrStatus('Gagal mengakses kamera. Gunakan tombol "Unggah Gambar KK".', 'error');
-    }
-  });
-
-  btnCapture.addEventListener('click', () => {
-    if (!stream) return;
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-    stopCamera();
-    processAndOCR();
-  });
-
-  fileInput.addEventListener('change', (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    stopCamera();
-    const img = new Image();
-    img.onload = () => {
-      canvas.width = img.width;
-      canvas.height = img.height;
-      ctx.drawImage(img, 0, 0);
-      processAndOCR();
-    };
-    img.src = URL.createObjectURL(file);
-  });
-
-  function preprocessImage(context, width, height) {
-    const imgData = context.getImageData(0, 0, width, height);
-    const data = imgData.data;
-    for (let i = 0; i < data.length; i += 4) {
-      let gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
-      gray = (gray - 40) * (255 / (210 - 40));
-      gray = Math.max(0, Math.min(255, gray));
-      data[i] = data[i + 1] = data[i + 2] = gray;
-    }
-    context.putImageData(imgData, 0, 0);
-    canvas.style.display = 'block';
-  }
-
-  async function processAndOCR() {
-    showOcrStatus('Sedang memproses gambar & membaca data KK...', 'info');
-    preprocessImage(ctx, canvas.width, canvas.height);
-
-    try {
-      const result = await Tesseract.recognize(canvas, 'ind+eng', {
-        logger: m => {
-          if (m.status === 'recognizing-text') {
-            showOcrStatus(`Membaca teks: ${Math.round(m.progress * 100)}%`, 'info');
-          }
-        }
-      });
-
-      const text = result.data.text || '';
-      rawOcrEl.textContent = text.trim() || '-';
-      const parsed = extractKKData(text);
-      fillDataPelangganFromOCR(parsed);
-      switchTab('pelanggan');
-      setPlgStatus('Hasil scan dipindahkan ke Data Pelanggan. Periksa dan centang anggota yang akan disimpan.', 'success');
-    } catch {
-      showOcrStatus('Gagal membaca dokumen. Coba pastikan cahaya cukup dan gambar tidak buram.', 'error');
-    }
-  }
-
-  function extractKKData(rawText) {
-    const lines = rawText.split('\n').map(l => l.trim().toUpperCase()).filter(Boolean);
-    let no_kk = '';
-    let alamat = '';
-    let rt = '';
-    let rw = '';
-    const nikList = [];
-    const namaCandidates = [];
-
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i];
-      const matchKK = line.match(/(?:NO|NOMOR|KARTU KELUARGA)[.:\s]*([0-9IOB]{16})/i) || line.match(/\b([0-9]{16})\b/);
-      if (matchKK && !no_kk) {
-        const clean = matchKK[1].replace(/I/g, '1').replace(/O/g, '0').replace(/B/g, '8');
-        if (clean.length === 16) no_kk = clean;
-      }
-
-      if (!alamat && (line.includes('ALAMAT') || line.includes('JL.') || line.includes('JALAN'))) {
-        let rawAlamat = line.replace(/ALAMAT\s*[.:\-]*\s*/i, '').trim();
-        if (!rawAlamat && i + 1 < lines.length) rawAlamat = lines[i + 1];
-        alamat = rawAlamat.split('RT')[0].replace(/[.:\-]/g, '').trim();
-      }
-
-      const rtRwMatch = line.match(/RT[\s/.:\-]*([0-9]{1,3})[\s/.:\-]*RW[\s/.:\-]*([0-9]{1,3})/i);
-      if (rtRwMatch) {
-        rt = rtRwMatch[1].padStart(3, '0');
-        rw = rtRwMatch[2].padStart(3, '0');
-      }
-
-      const nikMatches = line.match(/\b([0-9IOB]{16})\b/g) || [];
-      for (const m of nikMatches) {
-        const cleanNik = m.replace(/I/g, '1').replace(/O/g, '0').replace(/B/g, '8');
-        if (cleanNik !== no_kk && !nikList.includes(cleanNik)) nikList.push(cleanNik);
-      }
-
-      const rowMatch = line.match(/^[1-9]\s+([A-Z\s]{3,})\s+[0-9IOB]{16}/);
-      if (rowMatch) {
-        namaCandidates.push(rowMatch[1].trim().split(/\s{2,}/)[0]);
-      }
-    }
-
-    const anggota = nikList.map((nik, idx) => ({
-      nik,
-      nama: namaCandidates[idx] || ''
-    }));
-
-    return { no_kk, alamat, rt, rw, anggota };
-  }
-
-  // Menu Data Pelanggan
+  // Data Pelanggan (sesuai screenshot)
   const plgForm = document.getElementById('pelanggan-form');
   const plgNoKk = document.getElementById('plg-no-kk');
   const plgAlamat = document.getElementById('plg-alamat');
   const plgRt = document.getElementById('plg-rt');
   const plgRw = document.getElementById('plg-rw');
-  const plgMemberList = document.getElementById('plg-member-list');
-  const plgBtnAdd = document.getElementById('plg-btn-add');
+  const plgList = document.getElementById('plg-member-list');
   const plgStatus = document.getElementById('plg-status');
-  const plgSavedList = document.getElementById('plg-saved-list');
-
-  function setPlgStatus(msg, type = 'info') {
-    plgStatus.textContent = msg;
-    plgStatus.className = `ocr-status st-${type}`;
-    plgStatus.style.display = 'block';
-  }
-
-  function loadRecords() {
-    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
-    catch { return []; }
-  }
-
-  function saveRecords(records) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-  }
+  const plgSaved = document.getElementById('plg-saved-list');
 
   function updateNikHint(card) {
     const digits = card.querySelector('.member-nik').value.replace(/\D/g, '');
@@ -437,16 +293,10 @@ pre#raw-ocr{white-space:pre-wrap;word-break:break-word;font-size:12px;background
     if (digits.length === 16) hint.classList.add('ok');
     else if (digits.length > 0) hint.classList.add('bad');
   }
-
   function syncRemoveButtons() {
-    const cards = [...plgMemberList.querySelectorAll('.member-card')];
-    cards.forEach((card, i) => {
-      const btn = card.querySelector('.btn-remove-member');
-      btn.disabled = cards.length === 1;
-      btn.title = cards.length === 1 ? 'Minimal 1 anggota' : `Hapus anggota ${i + 1}`;
-    });
+    const cards = [...plgList.querySelectorAll('.member-card')];
+    cards.forEach(c => { c.querySelector('.btn-remove-member').disabled = cards.length === 1; });
   }
-
   function addMemberCard({ nik = '', nama = '', checked = false } = {}) {
     const card = document.createElement('div');
     card.className = 'member-card';
@@ -454,150 +304,195 @@ pre#raw-ocr{white-space:pre-wrap;word-break:break-word;font-size:12px;background
       <div class="member-top">
         <input type="checkbox" class="member-check" ${checked ? 'checked' : ''} aria-label="Pilih anggota">
         <div class="member-fields">
-          <input type="text" class="member-nik" inputmode="numeric" maxlength="16" placeholder="NIK 16 digit" value="${nik.replace(/\D/g, '').slice(0, 16)}">
-          <input type="text" class="member-nama" placeholder="Nama" value="${nama.replace(/"/g, '&quot;')}">
+          <input type="text" class="member-nik" inputmode="numeric" maxlength="16" placeholder="NIK 16 digit" value="${nik.replace(/\D/g,'').slice(0,16)}">
+          <input type="text" class="member-nama" placeholder="Nama" value="${nama.replace(/"/g,'&quot;')}">
         </div>
         <button type="button" class="btn-remove-member" aria-label="Hapus anggota">×</button>
       </div>
       <div class="nik-hint">NIK harus 16 digit (0/16)</div>
     `;
-
     const nikInput = card.querySelector('.member-nik');
-    const removeBtn = card.querySelector('.btn-remove-member');
-
     nikInput.addEventListener('input', () => {
       nikInput.value = nikInput.value.replace(/\D/g, '').slice(0, 16);
       updateNikHint(card);
     });
-
-    removeBtn.addEventListener('click', () => {
-      if (plgMemberList.querySelectorAll('.member-card').length <= 1) return;
+    card.querySelector('.btn-remove-member').addEventListener('click', () => {
+      if (plgList.querySelectorAll('.member-card').length <= 1) return;
       card.remove();
       syncRemoveButtons();
     });
-
-    plgMemberList.appendChild(card);
+    plgList.appendChild(card);
     updateNikHint(card);
     syncRemoveButtons();
     return card;
   }
-
   function resetMembers(members = [{ nik: '', nama: '', checked: false }]) {
-    plgMemberList.innerHTML = '';
+    plgList.innerHTML = '';
     members.forEach(m => addMemberCard(m));
   }
 
-  function fillDataPelangganFromOCR({ no_kk = '', alamat = '', rt = '', rw = '', anggota = [] }) {
-    if (no_kk) plgNoKk.value = no_kk.replace(/\D/g, '').slice(0, 16);
-    if (alamat) plgAlamat.value = alamat;
-    if (rt) plgRt.value = rt.replace(/\D/g, '').slice(0, 3);
-    if (rw) plgRw.value = rw.replace(/\D/g, '').slice(0, 3);
-    if (anggota.length) {
-      resetMembers(anggota.map((a, i) => ({ ...a, checked: i === 0 })));
-    }
-  }
+  function refreshAll() {
+    const records = loadJson(KEY_PLG, []);
+    const txs = loadJson(KEY_TX, []);
+    const totalNik = records.reduce((s, r) => s + (r.anggota?.length || 0), 0);
 
-  function renderSavedList() {
-    const records = loadRecords();
-    if (!records.length) {
-      plgSavedList.innerHTML = '<p style="font-size:13px;color:var(--mut);margin:0;">Belum ada data KK tersimpan.</p>';
-      return;
-    }
+    document.getElementById('stat-kk').textContent = records.length;
+    document.getElementById('stat-nik').textContent = totalNik;
+    document.getElementById('stat-tx').textContent = txs.length;
 
-    plgSavedList.innerHTML = records.map((rec, idx) => `
-      <div class="kk-item">
-        <div class="kk-item-head">
-          <strong>No KK: ${rec.no_kk}</strong>
-          <span style="font-size:12px;color:var(--pri);font-weight:700;">${rec.anggota.length} anggota</span>
-        </div>
-        <div class="kk-item-meta">${rec.alamat || '-'} • RT ${rec.rt || '-'} / RW ${rec.rw || '-'}</div>
-        <div class="kk-item-meta">${rec.anggota.map(a => `${a.nama} (${a.nik})`).join(', ')}</div>
-        <div class="kk-item-actions">
-          <button type="button" class="sec" data-edit="${idx}">Edit</button>
-          <button type="button" class="sec" data-del="${idx}">Hapus</button>
+    const sel = document.getElementById('tx-nik');
+    const opts = records.flatMap(r => (r.anggota || []).map(a =>
+      `<option value="${a.nik}|${r.no_kk}">${a.nama} — ${a.nik} (KK ${r.no_kk})</option>`
+    ));
+    sel.innerHTML = opts.length ? opts.join('') : '<option value="">Belum ada anggota tersimpan</option>';
+
+    plgSaved.innerHTML = records.length ? records.map((r, i) => `
+      <div class="list-item">
+        <div class="list-head"><b>No KK: ${r.no_kk}</b><span class="meta">${r.anggota.length} anggota</span></div>
+        <div class="meta">${r.alamat || '-'} • RT ${r.rt || '-'} / RW ${r.rw || '-'}</div>
+        <div class="meta">${r.anggota.map(a => `${a.nama} (${a.nik})`).join(', ')}</div>
+        <div class="actions">
+          <button type="button" class="sec" data-edit="${i}">Edit</button>
+          <button type="button" class="sec" data-del="${i}">Hapus</button>
         </div>
       </div>
-    `).join('');
+    `).join('') : '<p class="meta">Belum ada data KK tersimpan.</p>';
 
-    plgSavedList.querySelectorAll('[data-edit]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const rec = loadRecords()[Number(btn.dataset.edit)];
-        if (!rec) return;
-        plgNoKk.value = rec.no_kk;
-        plgAlamat.value = rec.alamat;
-        plgRt.value = rec.rt;
-        plgRw.value = rec.rw;
-        resetMembers(rec.anggota.map(a => ({ ...a, checked: true })));
-        plgForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
-    });
+    plgSaved.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => {
+      const r = loadJson(KEY_PLG, [])[Number(b.dataset.edit)];
+      if (!r) return;
+      plgNoKk.value = r.no_kk; plgAlamat.value = r.alamat; plgRt.value = r.rt; plgRw.value = r.rw;
+      resetMembers(r.anggota.map(a => ({ ...a, checked: true })));
+      plgForm.scrollIntoView({ behavior: 'smooth' });
+    }));
+    plgSaved.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => {
+      const records = loadJson(KEY_PLG, []);
+      records.splice(Number(b.dataset.del), 1);
+      saveJson(KEY_PLG, records);
+      refreshAll();
+    }));
 
-    plgSavedList.querySelectorAll('[data-del]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const records = loadRecords();
-        records.splice(Number(btn.dataset.del), 1);
-        saveRecords(records);
-        renderSavedList();
-      });
-    });
+    const txList = document.getElementById('tx-list');
+    txList.innerHTML = txs.length ? txs.map(t => `
+      <div class="list-item">
+        <div class="list-head"><b>${t.produk} × ${t.qty}</b><span class="meta">${new Date(t.waktu).toLocaleString('id-ID')}</span></div>
+        <div class="meta">NIK ${t.nik} • KK ${t.no_kk}</div>
+      </div>
+    `).join('') : '<p class="meta">Belum ada transaksi.</p>';
   }
 
-  [plgNoKk, plgRt, plgRw].forEach(el => {
-    el.addEventListener('input', () => { el.value = el.value.replace(/\D/g, ''); });
-  });
-
-  plgBtnAdd.addEventListener('click', () => {
-    const card = addMemberCard({ checked: true });
-    card.querySelector('.member-nik').focus();
-  });
+  [plgNoKk, plgRt, plgRw].forEach(el => el.addEventListener('input', () => { el.value = el.value.replace(/\D/g, ''); }));
+  document.getElementById('plg-btn-add').addEventListener('click', () => addMemberCard({ checked: true }).querySelector('.member-nik').focus());
 
   plgForm.addEventListener('submit', (e) => {
     e.preventDefault();
-
     const no_kk = plgNoKk.value.replace(/\D/g, '');
-    const alamat = plgAlamat.value.trim();
-    const rt = plgRt.value.trim().padStart(3, '0');
-    const rw = plgRw.value.trim().padStart(3, '0');
-
-    if (no_kk.length !== 16) {
-      setPlgStatus('No KK harus 16 digit.', 'error');
-      plgNoKk.focus();
-      return;
-    }
-
-    const checkedCards = [...plgMemberList.querySelectorAll('.member-card')]
-      .filter(c => c.querySelector('.member-check').checked);
-
-    if (!checkedCards.length) {
-      setPlgStatus('Centang minimal satu anggota yang akan disimpan.', 'error');
-      return;
-    }
+    if (no_kk.length !== 16) return setStatus(plgStatus, 'No KK harus 16 digit.', 'error');
+    const checked = [...plgList.querySelectorAll('.member-card')].filter(c => c.querySelector('.member-check').checked);
+    if (!checked.length) return setStatus(plgStatus, 'Centang minimal satu anggota.', 'error');
 
     const anggota = [];
-    for (const card of checkedCards) {
-      const nik = card.querySelector('.member-nik').value.replace(/\D/g, '');
-      const nama = card.querySelector('.member-nama').value.trim();
-      if (nik.length !== 16 || !nama) {
-        setPlgStatus('Anggota yang dicentang wajib memiliki NIK 16 digit dan Nama.', 'error');
-        card.querySelector('.member-nik').focus();
-        return;
-      }
+    for (const c of checked) {
+      const nik = c.querySelector('.member-nik').value.replace(/\D/g, '');
+      const nama = c.querySelector('.member-nama').value.trim();
+      if (nik.length !== 16 || !nama) return setStatus(plgStatus, 'Anggota yang dicentang wajib punya NIK 16 digit dan Nama.', 'error');
       anggota.push({ nik, nama });
     }
+    const records = loadJson(KEY_PLG, []);
+    const payload = { no_kk, alamat: plgAlamat.value.trim(), rt: plgRt.value.padStart(3, '0'), rw: plgRw.value.padStart(3, '0'), anggota };
+    const idx = records.findIndex(r => r.no_kk === no_kk);
+    if (idx >= 0) records[idx] = payload; else records.unshift(payload);
+    saveJson(KEY_PLG, records);
+    refreshAll();
+    setStatus(plgStatus, `Tersimpan ${anggota.length} anggota pada KK ${no_kk}.`, 'success');
+  });
 
-    const records = loadRecords();
-    const payload = { no_kk, alamat, rt, rw, anggota, updated_at: new Date().toISOString() };
-    const existingIdx = records.findIndex(r => r.no_kk === no_kk);
-    if (existingIdx >= 0) records[existingIdx] = payload;
-    else records.unshift(payload);
+  // Transaksi Rationing
+  document.getElementById('tx-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const val = document.getElementById('tx-nik').value;
+    const txStatus = document.getElementById('tx-status');
+    if (!val) return setStatus(txStatus, 'Pilih penerima terlebih dahulu.', 'error');
+    const [nik, no_kk] = val.split('|');
+    const txs = loadJson(KEY_TX, []);
+    txs.unshift({ nik, no_kk, produk: document.getElementById('tx-produk').value, qty: Number(document.getElementById('tx-qty').value), waktu: new Date().toISOString() });
+    saveJson(KEY_TX, txs);
+    refreshAll();
+    setStatus(txStatus, 'Transaksi tercatat.', 'success');
+  });
 
-    saveRecords(records);
-    renderSavedList();
-    setPlgStatus(`Tersimpan: ${anggota.length} anggota dicentang pada No KK ${no_kk}.`, 'success');
+  // Scanner OCR
+  let stream = null;
+  const video = document.getElementById('video');
+  const scannerBox = document.getElementById('scanner-box');
+  const btnCam = document.getElementById('btn-cam');
+  const btnSnap = document.getElementById('btn-snap');
+  const fileInput = document.getElementById('file-input');
+  const canvas = document.getElementById('preview-canvas');
+  const ctx = canvas.getContext('2d');
+  const ocrStatus = document.getElementById('ocr-status');
+
+  function stopCamera() {
+    if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+    scannerBox.style.display = 'none'; btnSnap.style.display = 'none'; btnCam.textContent = 'Gunakan Kamera';
+  }
+  btnCam.addEventListener('click', async () => {
+    try {
+      stopCamera();
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      video.srcObject = stream; scannerBox.style.display = 'block'; btnSnap.style.display = 'flex'; btnCam.textContent = 'Reset Kamera';
+    } catch { setStatus(ocrStatus, 'Kamera tidak tersedia, gunakan Unggah Gambar.', 'error'); }
+  });
+  btnSnap.addEventListener('click', () => {
+    canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+    ctx.drawImage(video, 0, 0); stopCamera(); runOCR();
+  });
+  document.getElementById('btn-upload').addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', (e) => {
+    const f = e.target.files[0]; if (!f) return; stopCamera();
+    const img = new Image();
+    img.onload = () => { canvas.width = img.width; canvas.height = img.height; ctx.drawImage(img, 0, 0); runOCR(); };
+    img.src = URL.createObjectURL(f);
+  });
+  async function runOCR() {
+    canvas.style.display = 'block';
+    setStatus(ocrStatus, 'Membaca KK...', 'info');
+    const res = await Tesseract.recognize(canvas, 'ind+eng');
+    const text = res.data.text || '';
+    document.getElementById('raw-ocr').textContent = text || '-';
+    const nums = (text.match(/\b[0-9IOB]{16}\b/g) || []).map(s => s.replace(/I/g,'1').replace(/O/g,'0').replace(/B/g,'8'));
+    if (nums.length) {
+      plgNoKk.value = nums[0];
+      const anggota = nums.slice(1).map((nik, i) => ({ nik, nama: '', checked: i === 0 }));
+      resetMembers(anggota.length ? anggota : [{ nik: '', nama: '', checked: false }]);
+    }
+    showView('pelanggan');
+    setStatus(plgStatus, 'Hasil bacaan dipindahkan ke Data Pelanggan.', 'success');
+  }
+
+  // Backup & Endpoint
+  const gasInput = document.getElementById('gas-url');
+  const cfgStatus = document.getElementById('cfg-status');
+  gasInput.value = localStorage.getItem(KEY_GAS) || '';
+  document.getElementById('btn-save-gas').addEventListener('click', () => {
+    localStorage.setItem(KEY_GAS, gasInput.value.trim());
+    setStatus(cfgStatus, 'Endpoint disimpan.', 'success');
+  });
+  document.getElementById('btn-sync-gas').addEventListener('click', async () => {
+    const url = gasInput.value.trim();
+    if (!url) return setStatus(cfgStatus, 'Isi endpoint Apps Script dulu.', 'error');
+    try {
+      await fetch(url, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ pelanggan: loadJson(KEY_PLG, []), transaksi: loadJson(KEY_TX, []) }) });
+      setStatus(cfgStatus, 'Data dikirim ke Sheets.', 'success');
+    } catch { setStatus(cfgStatus, 'Gagal mengirim data.', 'error'); }
+  });
+  document.getElementById('btn-export-json').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify({ pelanggan: loadJson(KEY_PLG, []), transaksi: loadJson(KEY_TX, []) }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'rationing-backup.json'; a.click();
   });
 
   resetMembers([{ nik: '', nama: '', checked: false }]);
-  renderSavedList();
+  refreshAll();
 })();
 </script>
 </body>
