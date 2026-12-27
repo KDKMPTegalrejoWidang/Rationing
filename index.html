@@ -47,17 +47,11 @@ body{
 }
 header{
   position:fixed;
-  top:0;
-  left:0;
-  right:0;
-  z-index:100;
+  top:0;left:0;right:0;z-index:100;
   height:calc(var(--hh) + env(safe-area-inset-top,0px));
   padding:env(safe-area-inset-top,0px) 14px 0;
-  background:var(--card);
-  color:var(--tx);
-  display:flex;
-  align-items:center;
-  gap:10px;
+  background:var(--card);color:var(--tx);
+  display:flex;align-items:center;gap:10px;
   border-bottom:4px solid var(--pri);
   box-shadow:0 2px 8px rgba(0,0,0,0.1);
 }
@@ -66,11 +60,23 @@ header span{font-size:12px;color:var(--pri);font-weight:700}
 
 main{max-width:680px;margin:0 auto;padding:14px}
 h1{font-size:18px;margin:4px 0 12px;color:var(--pri);display:inline-block;background:var(--card);padding:5px 14px;border-radius:8px;border:1px solid var(--bd)}
+h2{font-size:16px;margin:0 0 6px}
+
+.nav-tabs{display:flex;gap:8px;margin-bottom:14px}
+.nav-tab{
+  flex:1;margin-top:0;padding:10px 12px;border-radius:10px;
+  background:var(--card);color:var(--tx);border:1px solid var(--bd);
+  font-weight:700;font-size:14px;cursor:pointer;
+}
+.nav-tab.active{background:var(--pri);color:#fff;border-color:var(--pri)}
+
+.view-section{display:none}
+.view-section.active{display:block}
 
 .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,0.05)}
 label{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px}
 input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:10px;transition:border-color 0.2s}
-input:focus{outline:none;border-color:var(--pri)}
+input:focus,textarea:focus{outline:none;border-color:var(--pri)}
 
 .row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
 button{font:inherit;border:0;border-radius:8px;padding:12px 14px;background:var(--pri);color:#fff;font-weight:600;width:100%;margin-top:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
@@ -82,311 +88,517 @@ button.sec:hover{background:rgba(200,16,46,0.05)}
 /* Scanner UI */
 .scanner-container{position:relative;width:100%;background:#000;border-radius:10px;overflow:hidden;margin-bottom:12px;aspect-ratio:4/3;display:none}
 video{width:100%;height:100%;object-fit:cover}
-.overlay-guide{position:absolute;top:0;left:0;right:0;bottom:0;border:20px solid rgba(0,0,0,0.6);display:flex;flex-direction:column;justify-content:center;align-items:center;pointer-events:none}
+.overlay-guide{position:absolute;inset:0;border:20px solid rgba(0,0,0,0.6);display:flex;flex-direction:column;justify-content:center;align-items:center;pointer-events:none}
 .box-target{width:85%;height:75%;border:2px dashed #00ff00;border-radius:6px;box-shadow:0 0 0 999px rgba(0,0,0,0.3);position:relative}
 .box-target::after{content:"POSISIKAN KARTU KELUARGA DI SINI";position:absolute;bottom:10px;left:50%;transform:translateX(-50%);color:#00ff00;font-size:10px;font-weight:bold;white-space:nowrap;background:rgba(0,0,0,0.7);padding:4px 8px;border-radius:4px}
-.scan-ctrl{display:flex;gap:8px;margin-top:10px}
+.scan-ctrl{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.scan-ctrl button{flex:1;min-width:140px;margin-top:0}
 
-/* Progress & Status */
-#ocr-status{padding:10px;border-radius:8px;font-size:13px;margin:8px 0;display:none;font-weight:500}
+.ocr-status{padding:10px;border-radius:8px;font-size:13px;margin:10px 0;display:none;font-weight:500}
 .st-info{background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd}
 .st-success{background:var(--okb);color:var(--ok);border:1px solid var(--ok)}
 .st-error{background:var(--badb);color:var(--bad);border:1px solid var(--bad)}
 
 #preview-canvas{display:none;width:100%;border-radius:8px;margin-top:8px;border:1px solid var(--bd)}
+
+/* Kartu Anggota Data Pelanggan */
+.member-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.member-card{
+  border:1px solid var(--bd);
+  border-radius:10px;
+  padding:10px 12px;
+  background:var(--bg);
+}
+.member-top{display:flex;align-items:flex-start;gap:10px}
+.member-check{
+  width:20px;height:20px;margin-top:10px;
+  accent-color:var(--pri);cursor:pointer;flex:0 0 auto;
+}
+.member-fields{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.btn-remove-member{
+  width:34px;height:34px;margin-top:2px;padding:0;
+  border-radius:8px;background:transparent;color:var(--mut);
+  border:1px solid var(--bd);font-size:18px;line-height:1;flex:0 0 auto;
+}
+.btn-remove-member:hover{background:var(--badb);color:var(--bad);border-color:var(--bad)}
+.nik-hint{font-size:12px;color:var(--mut);margin:6px 0 0 30px}
+.nik-hint.ok{color:var(--ok);font-weight:600}
+.nik-hint.bad{color:var(--bad)}
+
+.kk-item{border:1px solid var(--bd);border-radius:10px;padding:12px;margin-bottom:10px;background:var(--bg)}
+.kk-item-head{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.kk-item-meta{font-size:12px;color:var(--mut);margin-top:4px}
+.kk-item-actions{display:flex;gap:6px;margin-top:8px}
+.kk-item-actions button{margin-top:0;padding:7px 10px;font-size:12px;width:auto}
+
+details summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--mut)}
+pre#raw-ocr{white-space:pre-wrap;word-break:break-word;font-size:12px;background:var(--bg);padding:10px;border-radius:8px;border:1px solid var(--bd);margin-top:8px}
 </style>
-<!-- Tesseract OCR Library -->
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js"></script>
 </head>
 <body>
 
 <header>
-  <b>Kopdes Merah Putih</b>
-  <span>RATIONING SUBSIDI • SCANNER KK</span>
+  <div>
+    <b>Kopdes Merah Putih</b>
+    <span>RATIONING SUBSIDI • KDKMP TEGALREJO</span>
+  </div>
 </header>
 
 <main>
-  <h1>Scanner Dokumen Kartu Keluarga</h1>
+  <nav class="nav-tabs" aria-label="Menu utama">
+    <button type="button" class="nav-tab active" data-tab="scanner">Scanner KK</button>
+    <button type="button" class="nav-tab" data-tab="pelanggan">Data Pelanggan</button>
+  </nav>
 
-  <!-- Bagian Scanner & Upload -->
-  <div class="card">
-    <h2>Ambil Foto atau Unggah Dokumen KK</h2>
-    <p style="font-size:12px; color:var(--mut); margin-top:0;">Pastikan pencahayaan cukup terang, kamera fokus, dan seluruh lembar KK berada di dalam bingkai.</p>
-    
-    <div class="scanner-container" id="scanner-box">
-      <video id="video" autoplay playsinline></video>
-      <div class="overlay-guide">
-        <div class="box-target"></div>
-      </div>
-    </div>
+  <!-- VIEW 1: SCANNER KK -->
+  <section id="view-scanner" class="view-section active" data-view="scanner">
+    <h1>Scanner Dokumen Kartu Keluarga</h1>
 
-    <div class="scan-ctrl">
-      <button id="btn-start-cam" class="sec">📷 Gunakan Kamera</button>
-      <button id="btn-capture" style="display:none;">📸 Ambil Foto & Scan</button>
-      <button id="btn-upload" class="sec" onclick="document.getElementById('file-input').click()">📁 Unggah Gambar KK</button>
-      <input type="file" id="file-input" accept="image/*" style="display:none;">
-    </div>
+    <div class="card">
+      <h2>Ambil Foto atau Unggah Dokumen KK</h2>
+      <p style="font-size:12px;color:var(--mut);margin:0;">
+        Pastikan pencahayaan cukup terang, kamera fokus, dan seluruh lembar KK berada di dalam bingkai.
+      </p>
 
-    <div id="ocr-status"></div>
-    <canvas id="preview-canvas"></canvas>
-  </div>
-
-  <!-- Form Hasil Data KK -->
-  <div class="card">
-    <h2>Hasil Ekstraksi Data KK</h2>
-    <form id="form-kk" onsubmit="event.preventDefault(); alert('Data Berhasil Disimpan!');">
-      
-      <label for="no_kk">Nomor KK (16 Digit)</label>
-      <input type="text" id="no_kk" name="no_kk" maxlength="16" placeholder="Contoh: 3273011204120003" required>
-
-      <label for="nik">NIK Kepala Keluarga / Ybs (16 Digit)</label>
-      <input type="text" id="nik" name="nik" maxlength="16" placeholder="Contoh: 3273011508750001" required>
-
-      <label for="nama">Nama Lengkap (Kepala Keluarga)</label>
-      <input type="text" id="nama" name="nama" placeholder="Contoh: BUDI SANTOSO" required>
-
-      <label for="alamat">Alamat</label>
-      <textarea id="alamat" name="alamat" placeholder="Contoh: JL. MERDEKA NO. 45" required></textarea>
-
-      <div class="row">
-        <div>
-          <label for="rt">RT</label>
-          <input type="text" id="rt" name="rt" placeholder="003" required>
-        </div>
-        <div>
-          <label for="rw">RW</label>
-          <input type="text" id="rw" name="rw" placeholder="007" required>
+      <div class="scanner-container" id="scanner-box">
+        <video id="video" autoplay playsinline></video>
+        <div class="overlay-guide">
+          <div class="box-target"></div>
         </div>
       </div>
 
-      <button type="submit" style="margin-top:20px;">💾 Simpan Data Penerima Subsidi</button>
-    </form>
-  </div>
+      <div class="scan-ctrl">
+        <button type="button" id="btn-start-cam" class="sec">Gunakan Kamera</button>
+        <button type="button" id="btn-capture" style="display:none;">Ambil Foto &amp; Scan</button>
+        <button type="button" id="btn-upload" class="sec" onclick="document.getElementById('file-input').click()">Unggah Gambar KK</button>
+        <input type="file" id="file-input" accept="image/*" style="display:none;">
+      </div>
+
+      <div id="ocr-status" class="ocr-status"></div>
+      <canvas id="preview-canvas"></canvas>
+    </div>
+
+    <div class="card">
+      <details>
+        <summary>Lihat teks mentah hasil bacaan</summary>
+        <pre id="raw-ocr">-</pre>
+      </details>
+    </div>
+  </section>
+
+  <!-- VIEW 2: DATA PELANGGAN -->
+  <section id="view-pelanggan" class="view-section" data-view="pelanggan">
+    <h1>Data Pelanggan</h1>
+
+    <div class="card">
+      <h2>Hasil bacaan / Tambah KK</h2>
+      <p style="font-size:12px;color:var(--mut);margin:0 0 8px;">
+        Periksa dan koreksi. Centang anggota yang akan disimpan.
+      </p>
+
+      <form id="pelanggan-form">
+        <label for="plg-no-kk">No KK (16 digit)</label>
+        <input type="text" id="plg-no-kk" inputmode="numeric" maxlength="16" placeholder="3273011204120003">
+
+        <label for="plg-alamat">Alamat (Dusun)</label>
+        <input type="text" id="plg-alamat" placeholder="JL. MERDEKA NO. 45">
+
+        <div class="row">
+          <div>
+            <label for="plg-rt">RT</label>
+            <input type="text" id="plg-rt" inputmode="numeric" maxlength="3" placeholder="003">
+          </div>
+          <div>
+            <label for="plg-rw">RW</label>
+            <input type="text" id="plg-rw" inputmode="numeric" maxlength="3" placeholder="007">
+          </div>
+        </div>
+
+        <div id="plg-member-list" class="member-list"></div>
+
+        <button type="button" id="plg-btn-add" class="sec">+ Tambah anggota</button>
+        <button type="submit" id="plg-btn-save">Simpan yang dicentang</button>
+      </form>
+
+      <div id="plg-status" class="ocr-status"></div>
+    </div>
+
+    <div class="card">
+      <h2>Daftar KK Tersimpan</h2>
+      <div id="plg-saved-list"></div>
+    </div>
+  </section>
 </main>
 
 <script>
-const video = document.getElementById('video');
-const scannerBox = document.getElementById('scanner-box');
-const btnStartCam = document.getElementById('btn-start-cam');
-const btnCapture = document.getElementById('btn-capture');
-const fileInput = document.getElementById('file-input');
-const ocrStatus = document.getElementById('ocr-status');
-const canvas = document.getElementById('preview-canvas');
-const ctx = canvas.getContext('2d');
+(() => {
+  const STORAGE_KEY = 'kdmp_rationing_pelanggan_v1';
 
-let stream = null;
+  // Navigasi Tab
+  const tabs = [...document.querySelectorAll('.nav-tab')];
+  const views = [...document.querySelectorAll('.view-section')];
 
-// Fungsi Mulai Kamera
-btnStartCam.addEventListener('click', async () => {
-  try {
+  function switchTab(tabName) {
+    tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === tabName));
+    views.forEach(v => v.classList.toggle('active', v.dataset.view === tabName));
+    if (tabName !== 'scanner') stopCamera();
+    location.hash = tabName === 'pelanggan' ? '#/pelanggan' : '#/';
+  }
+
+  tabs.forEach(tab => tab.addEventListener('click', () => switchTab(tab.dataset.tab)));
+  if (location.hash.includes('pelanggan')) switchTab('pelanggan');
+
+  // Scanner & OCR
+  const video = document.getElementById('video');
+  const scannerBox = document.getElementById('scanner-box');
+  const btnStartCam = document.getElementById('btn-start-cam');
+  const btnCapture = document.getElementById('btn-capture');
+  const fileInput = document.getElementById('file-input');
+  const ocrStatus = document.getElementById('ocr-status');
+  const canvas = document.getElementById('preview-canvas');
+  const ctx = canvas.getContext('2d');
+  const rawOcrEl = document.getElementById('raw-ocr');
+
+  let stream = null;
+
+  function showOcrStatus(msg, type = 'info') {
+    ocrStatus.textContent = msg;
+    ocrStatus.className = `ocr-status st-${type}`;
+    ocrStatus.style.display = 'block';
+  }
+
+  function stopCamera() {
     if (stream) {
+      stream.getTracks().forEach(t => t.stop());
+      stream = null;
+    }
+    scannerBox.style.display = 'none';
+    btnCapture.style.display = 'none';
+    btnStartCam.textContent = 'Gunakan Kamera';
+  }
+
+  btnStartCam.addEventListener('click', async () => {
+    try {
       stopCamera();
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } }
+      });
+      video.srcObject = stream;
+      scannerBox.style.display = 'block';
+      btnCapture.style.display = 'flex';
+      btnStartCam.textContent = 'Reset Kamera';
+      showOcrStatus('Kamera aktif. Sejajarkan KK di dalam bingkai, lalu ketuk "Ambil Foto & Scan".', 'info');
+    } catch {
+      showOcrStatus('Gagal mengakses kamera. Gunakan tombol "Unggah Gambar KK".', 'error');
     }
-    stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } }
-    });
-    video.srcObject = stream;
-    scannerBox.style.display = 'block';
-    btnCapture.style.display = 'flex';
-    btnStartCam.textContent = '🔄 Reset Kamera';
-    showStatus('Kamera aktif. Sejajarkan KK di dalam bingkai, lalu ketuk "Ambil Foto & Scan".', 'info');
-  } catch (err) {
-    showStatus('Gagal mengakses kamera. Pastikan izin kamera diberikan atau gunakan tombol Unggah Gambar.', 'error');
-  }
-});
+  });
 
-function stopCamera() {
-  if (stream) {
-    stream.getTracks().forEach(track => track.stop());
-    stream = null;
-  }
-}
-
-// Ambil Foto & Proses
-btnCapture.addEventListener('click', () => {
-  if (!stream) return;
-  canvas.width = video.videoWidth;
-  canvas.height = video.videoHeight;
-  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-  stopCamera();
-  scannerBox.style.display = 'none';
-  btnCapture.style.display = 'none';
-  btnStartCam.textContent = '📷 Gunakan Kamera';
-  processAndOCR();
-});
-
-// Unggah Gambar File
-fileInput.addEventListener('change', (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  stopCamera();
-  scannerBox.style.display = 'none';
-  btnCapture.style.display = 'none';
-  btnStartCam.textContent = '📷 Gunakan Kamera';
-
-  const img = new Image();
-  img.onload = () => {
-    canvas.width = img.width;
-    canvas.height = img.height;
-    ctx.drawImage(img, 0, 0);
+  btnCapture.addEventListener('click', () => {
+    if (!stream) return;
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    stopCamera();
     processAndOCR();
-  };
-  img.src = URL.createObjectURL(file);
-});
+  });
 
-// Preprocessing Gambar (Grayscale, Contrast Enhancement, Sharpness & Threshold)
-function preprocessImage(ctx, width, height) {
-  const imgData = ctx.getImageData(0, 0, width, height);
-  const data = imgData.data;
-  
-  // 1. Grayscale + Contrast Stretch + Binarization
-  for (let i = 0; i < data.length; i += 4) {
-    const r = data[i];
-    const g = data[i+1];
-    const b = data[i+2];
-    
-    // Luminance formula
-    let gray = 0.299 * r + 0.587 * g + 0.114 * b;
-    
-    // Contrast enhancement
-    gray = (gray - 40) * (255 / (210 - 40));
-    gray = Math.max(0, Math.min(255, gray));
-    
-    data[i] = gray;
-    data[i+1] = gray;
-    data[i+2] = gray;
+  fileInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    stopCamera();
+    const img = new Image();
+    img.onload = () => {
+      canvas.width = img.width;
+      canvas.height = img.height;
+      ctx.drawImage(img, 0, 0);
+      processAndOCR();
+    };
+    img.src = URL.createObjectURL(file);
+  });
+
+  function preprocessImage(context, width, height) {
+    const imgData = context.getImageData(0, 0, width, height);
+    const data = imgData.data;
+    for (let i = 0; i < data.length; i += 4) {
+      let gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+      gray = (gray - 40) * (255 / (210 - 40));
+      gray = Math.max(0, Math.min(255, gray));
+      data[i] = data[i + 1] = data[i + 2] = gray;
+    }
+    context.putImageData(imgData, 0, 0);
+    canvas.style.display = 'block';
   }
-  ctx.putImageData(imgData, 0, 0);
-  canvas.style.display = 'block';
-}
 
-// OCR Execution & Data Parsing
-async function processAndOCR() {
-  showStatus('⏳ Sedang memproses gambar & membaca data KK...', 'info');
-  preprocessImage(ctx, canvas.width, canvas.height);
+  async function processAndOCR() {
+    showOcrStatus('Sedang memproses gambar & membaca data KK...', 'info');
+    preprocessImage(ctx, canvas.width, canvas.height);
 
-  try {
-    const result = await Tesseract.recognize(canvas, 'ind+eng', {
-      logger: m => {
-        if (m.status === 'recognizing-text') {
-          showStatus(`⏳ Membaca teks: ${Math.round(m.progress * 100)}%`, 'info');
+    try {
+      const result = await Tesseract.recognize(canvas, 'ind+eng', {
+        logger: m => {
+          if (m.status === 'recognizing-text') {
+            showOcrStatus(`Membaca teks: ${Math.round(m.progress * 100)}%`, 'info');
+          }
         }
+      });
+
+      const text = result.data.text || '';
+      rawOcrEl.textContent = text.trim() || '-';
+      const parsed = extractKKData(text);
+      fillDataPelangganFromOCR(parsed);
+      switchTab('pelanggan');
+      setPlgStatus('Hasil scan dipindahkan ke Data Pelanggan. Periksa dan centang anggota yang akan disimpan.', 'success');
+    } catch {
+      showOcrStatus('Gagal membaca dokumen. Coba pastikan cahaya cukup dan gambar tidak buram.', 'error');
+    }
+  }
+
+  function extractKKData(rawText) {
+    const lines = rawText.split('\n').map(l => l.trim().toUpperCase()).filter(Boolean);
+    let no_kk = '';
+    let alamat = '';
+    let rt = '';
+    let rw = '';
+    const nikList = [];
+    const namaCandidates = [];
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      const matchKK = line.match(/(?:NO|NOMOR|KARTU KELUARGA)[.:\s]*([0-9IOB]{16})/i) || line.match(/\b([0-9]{16})\b/);
+      if (matchKK && !no_kk) {
+        const clean = matchKK[1].replace(/I/g, '1').replace(/O/g, '0').replace(/B/g, '8');
+        if (clean.length === 16) no_kk = clean;
       }
+
+      if (!alamat && (line.includes('ALAMAT') || line.includes('JL.') || line.includes('JALAN'))) {
+        let rawAlamat = line.replace(/ALAMAT\s*[.:\-]*\s*/i, '').trim();
+        if (!rawAlamat && i + 1 < lines.length) rawAlamat = lines[i + 1];
+        alamat = rawAlamat.split('RT')[0].replace(/[.:\-]/g, '').trim();
+      }
+
+      const rtRwMatch = line.match(/RT[\s/.:\-]*([0-9]{1,3})[\s/.:\-]*RW[\s/.:\-]*([0-9]{1,3})/i);
+      if (rtRwMatch) {
+        rt = rtRwMatch[1].padStart(3, '0');
+        rw = rtRwMatch[2].padStart(3, '0');
+      }
+
+      const nikMatches = line.match(/\b([0-9IOB]{16})\b/g) || [];
+      for (const m of nikMatches) {
+        const cleanNik = m.replace(/I/g, '1').replace(/O/g, '0').replace(/B/g, '8');
+        if (cleanNik !== no_kk && !nikList.includes(cleanNik)) nikList.push(cleanNik);
+      }
+
+      const rowMatch = line.match(/^[1-9]\s+([A-Z\s]{3,})\s+[0-9IOB]{16}/);
+      if (rowMatch) {
+        namaCandidates.push(rowMatch[1].trim().split(/\s{2,}/)[0]);
+      }
+    }
+
+    const anggota = nikList.map((nik, idx) => ({
+      nik,
+      nama: namaCandidates[idx] || ''
+    }));
+
+    return { no_kk, alamat, rt, rw, anggota };
+  }
+
+  // Menu Data Pelanggan
+  const plgForm = document.getElementById('pelanggan-form');
+  const plgNoKk = document.getElementById('plg-no-kk');
+  const plgAlamat = document.getElementById('plg-alamat');
+  const plgRt = document.getElementById('plg-rt');
+  const plgRw = document.getElementById('plg-rw');
+  const plgMemberList = document.getElementById('plg-member-list');
+  const plgBtnAdd = document.getElementById('plg-btn-add');
+  const plgStatus = document.getElementById('plg-status');
+  const plgSavedList = document.getElementById('plg-saved-list');
+
+  function setPlgStatus(msg, type = 'info') {
+    plgStatus.textContent = msg;
+    plgStatus.className = `ocr-status st-${type}`;
+    plgStatus.style.display = 'block';
+  }
+
+  function loadRecords() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+    catch { return []; }
+  }
+
+  function saveRecords(records) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+  }
+
+  function updateNikHint(card) {
+    const digits = card.querySelector('.member-nik').value.replace(/\D/g, '');
+    const hint = card.querySelector('.nik-hint');
+    hint.textContent = `NIK harus 16 digit (${digits.length}/16)`;
+    hint.classList.remove('ok', 'bad');
+    if (digits.length === 16) hint.classList.add('ok');
+    else if (digits.length > 0) hint.classList.add('bad');
+  }
+
+  function syncRemoveButtons() {
+    const cards = [...plgMemberList.querySelectorAll('.member-card')];
+    cards.forEach((card, i) => {
+      const btn = card.querySelector('.btn-remove-member');
+      btn.disabled = cards.length === 1;
+      btn.title = cards.length === 1 ? 'Minimal 1 anggota' : `Hapus anggota ${i + 1}`;
+    });
+  }
+
+  function addMemberCard({ nik = '', nama = '', checked = false } = {}) {
+    const card = document.createElement('div');
+    card.className = 'member-card';
+    card.innerHTML = `
+      <div class="member-top">
+        <input type="checkbox" class="member-check" ${checked ? 'checked' : ''} aria-label="Pilih anggota">
+        <div class="member-fields">
+          <input type="text" class="member-nik" inputmode="numeric" maxlength="16" placeholder="NIK 16 digit" value="${nik.replace(/\D/g, '').slice(0, 16)}">
+          <input type="text" class="member-nama" placeholder="Nama" value="${nama.replace(/"/g, '&quot;')}">
+        </div>
+        <button type="button" class="btn-remove-member" aria-label="Hapus anggota">×</button>
+      </div>
+      <div class="nik-hint">NIK harus 16 digit (0/16)</div>
+    `;
+
+    const nikInput = card.querySelector('.member-nik');
+    const removeBtn = card.querySelector('.btn-remove-member');
+
+    nikInput.addEventListener('input', () => {
+      nikInput.value = nikInput.value.replace(/\D/g, '').slice(0, 16);
+      updateNikHint(card);
     });
 
-    const text = result.data.text;
-    console.log("Raw OCR Result:\n", text);
-    extractKKData(text);
-  } catch (err) {
-    console.error(err);
-    showStatus('Gagal membaca dokumen. Coba pastikan cahaya cukup dan gambar tidak buram.', 'error');
+    removeBtn.addEventListener('click', () => {
+      if (plgMemberList.querySelectorAll('.member-card').length <= 1) return;
+      card.remove();
+      syncRemoveButtons();
+    });
+
+    plgMemberList.appendChild(card);
+    updateNikHint(card);
+    syncRemoveButtons();
+    return card;
   }
-}
 
-// Heuristic Data Extraction
-function extractKKData(rawText) {
-  const lines = rawText.split('\n').map(l => l.trim().toUpperCase());
-  
-  let noKK = '';
-  let nik = '';
-  let nama = '';
-  let alamat = '';
-  let rt = '';
-  let rw = '';
+  function resetMembers(members = [{ nik: '', nama: '', checked: false }]) {
+    plgMemberList.innerHTML = '';
+    members.forEach(m => addMemberCard(m));
+  }
 
-  // 1. Extract No. KK
-  // Pola: Mencari 16 digit angka beruntun (No. / Nomor)
-  for (let line of lines) {
-    const matchKK = line.match(/(?:NO|NOMOR|KARTU KELUARGA)[.:\s]*([0-9IOB]{16})/i) || line.match(/\b([0-9]{16})\b/);
-    if (matchKK) {
-      const clean = matchKK[1].replace(/I/g, '1').replace(/O/g, '0').replace(/B/g, '8');
-      if (clean.length === 16 && (clean.startsWith('1') || clean.startsWith('3') || clean.startsWith('5'))) {
-        noKK = clean;
-        break;
+  function fillDataPelangganFromOCR({ no_kk = '', alamat = '', rt = '', rw = '', anggota = [] }) {
+    if (no_kk) plgNoKk.value = no_kk.replace(/\D/g, '').slice(0, 16);
+    if (alamat) plgAlamat.value = alamat;
+    if (rt) plgRt.value = rt.replace(/\D/g, '').slice(0, 3);
+    if (rw) plgRw.value = rw.replace(/\D/g, '').slice(0, 3);
+    if (anggota.length) {
+      resetMembers(anggota.map((a, i) => ({ ...a, checked: i === 0 })));
+    }
+  }
+
+  function renderSavedList() {
+    const records = loadRecords();
+    if (!records.length) {
+      plgSavedList.innerHTML = '<p style="font-size:13px;color:var(--mut);margin:0;">Belum ada data KK tersimpan.</p>';
+      return;
+    }
+
+    plgSavedList.innerHTML = records.map((rec, idx) => `
+      <div class="kk-item">
+        <div class="kk-item-head">
+          <strong>No KK: ${rec.no_kk}</strong>
+          <span style="font-size:12px;color:var(--pri);font-weight:700;">${rec.anggota.length} anggota</span>
+        </div>
+        <div class="kk-item-meta">${rec.alamat || '-'} • RT ${rec.rt || '-'} / RW ${rec.rw || '-'}</div>
+        <div class="kk-item-meta">${rec.anggota.map(a => `${a.nama} (${a.nik})`).join(', ')}</div>
+        <div class="kk-item-actions">
+          <button type="button" class="sec" data-edit="${idx}">Edit</button>
+          <button type="button" class="sec" data-del="${idx}">Hapus</button>
+        </div>
+      </div>
+    `).join('');
+
+    plgSavedList.querySelectorAll('[data-edit]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const rec = loadRecords()[Number(btn.dataset.edit)];
+        if (!rec) return;
+        plgNoKk.value = rec.no_kk;
+        plgAlamat.value = rec.alamat;
+        plgRt.value = rec.rt;
+        plgRw.value = rec.rw;
+        resetMembers(rec.anggota.map(a => ({ ...a, checked: true })));
+        plgForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    plgSavedList.querySelectorAll('[data-del]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const records = loadRecords();
+        records.splice(Number(btn.dataset.del), 1);
+        saveRecords(records);
+        renderSavedList();
+      });
+    });
+  }
+
+  [plgNoKk, plgRt, plgRw].forEach(el => {
+    el.addEventListener('input', () => { el.value = el.value.replace(/\D/g, ''); });
+  });
+
+  plgBtnAdd.addEventListener('click', () => {
+    const card = addMemberCard({ checked: true });
+    card.querySelector('.member-nik').focus();
+  });
+
+  plgForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+
+    const no_kk = plgNoKk.value.replace(/\D/g, '');
+    const alamat = plgAlamat.value.trim();
+    const rt = plgRt.value.trim().padStart(3, '0');
+    const rw = plgRw.value.trim().padStart(3, '0');
+
+    if (no_kk.length !== 16) {
+      setPlgStatus('No KK harus 16 digit.', 'error');
+      plgNoKk.focus();
+      return;
+    }
+
+    const checkedCards = [...plgMemberList.querySelectorAll('.member-card')]
+      .filter(c => c.querySelector('.member-check').checked);
+
+    if (!checkedCards.length) {
+      setPlgStatus('Centang minimal satu anggota yang akan disimpan.', 'error');
+      return;
+    }
+
+    const anggota = [];
+    for (const card of checkedCards) {
+      const nik = card.querySelector('.member-nik').value.replace(/\D/g, '');
+      const nama = card.querySelector('.member-nama').value.trim();
+      if (nik.length !== 16 || !nama) {
+        setPlgStatus('Anggota yang dicentang wajib memiliki NIK 16 digit dan Nama.', 'error');
+        card.querySelector('.member-nik').focus();
+        return;
       }
-    }
-  }
-
-  // 2. Extract Alamat & RT / RW
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    if (line.includes('ALAMAT') || line.includes('JL.') || line.includes('JALAN')) {
-      let rawAlamat = line.replace(/ALAMAT\s*[.:\-]*\s*/i, '').trim();
-      if (!rawAlamat && i + 1 < lines.length) {
-        rawAlamat = lines[i+1];
-      }
-      alamat = rawAlamat.split('RT')[0].replace(/[.:\-]/g, '').trim();
-    }
-    
-    const rtRwMatch = line.match(/RT[\s/.:\-]*([0-9]{2,3})[\s/.:\-]*RW[\s/.:\-]*([0-9]{2,3})/i) || 
-                      line.match(/([0-9]{2,3})\s*[\/\-]\s*([0-9]{2,3})/);
-    if (rtRwMatch) {
-      rt = rtRwMatch[1].padStart(3, '0');
-      rw = rtRwMatch[2].padStart(3, '0');
-    }
-  }
-
-  // 3. Extract NIK & Nama (Biasanya baris pertama tabel setelah header/No. 1)
-  let foundTable = false;
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    
-    // Cari NIK 16 digit yang berbeda dengan No KK
-    const nikMatches = line.match(/\b([0-9IOB]{16})\b/g);
-    if (nikMatches) {
-      for (let m of nikMatches) {
-        const cleanNik = m.replace(/I/g, '1').replace(/O/g, '0').replace(/B/g, '8');
-        if (cleanNik !== noKK && cleanNik.length === 16) {
-          nik = cleanNik;
-        }
-      }
+      anggota.push({ nik, nama });
     }
 
-    // Heuristik Nama Kepala Keluarga
-    // Nama biasanya baris pertama di tabel: "1 BUDI SANTOSO" atau baris di atas/sebelah NIK
-    if ((line.includes('NAMA LENGKAP') || line.match(/\b1\s+[A-Z\s]{4,}/)) && !nama) {
-      let candidate = line.replace(/^(1|NO|NAMA LENGKAP|[\s.:\-]*)+/i, '').trim();
-      if (candidate.length > 3 && !candidate.includes('NIK') && !candidate.includes('KARTU')) {
-        nama = candidate.split(/\s\s+/)[0]; // ambil kata pertama/segmen pertama
-      }
-    }
-  }
+    const records = loadRecords();
+    const payload = { no_kk, alamat, rt, rw, anggota, updated_at: new Date().toISOString() };
+    const existingIdx = records.findIndex(r => r.no_kk === no_kk);
+    if (existingIdx >= 0) records[existingIdx] = payload;
+    else records.unshift(payload);
 
-  // Fallback jika nama tidak ketemu: cari baris pertama setelah header kolom
-  if (!nama) {
-    for (let i = 0; i < lines.length; i++) {
-      if (lines[i].includes('NAMA LENGKAP') && i + 1 < lines.length) {
-        const nextLine = lines[i+1];
-        const matchName = nextLine.match(/^\s*1\s+([A-Z\s]+)/);
-        if (matchName) nama = matchName[1].trim();
-      }
-    }
-  }
+    saveRecords(records);
+    renderSavedList();
+    setPlgStatus(`Tersimpan: ${anggota.length} anggota dicentang pada No KK ${no_kk}.`, 'success');
+  });
 
-  // Isi ke Form
-  if (noKK) document.getElementById('no_kk').value = noKK;
-  if (nik) document.getElementById('nik').value = nik;
-  if (nama) document.getElementById('nama').value = nama;
-  if (alamat) document.getElementById('alamat').value = alamat;
-  if (rt) document.getElementById('rt').value = rt;
-  if (rw) document.getElementById('rw').value = rw;
-
-  // Berikan status hasil scan
-  if (noKK || nik || nama) {
-    showStatus('✅ Scan selesai! Data berhasil diekstrak. Silakan periksa kembali.', 'success');
-  } else {
-    showStatus('⚠️ Scan selesai, namun teks kurang terbaca sempurna. Silakan periksa atau isi manual.', 'error');
-  }
-}
-
-function showStatus(msg, type) {
-  ocrStatus.textContent = msg;
-  ocrStatus.className = '';
-  ocrStatus.style.display = 'block';
-  if (type === 'info') ocrStatus.classList.add('st-info');
-  if (type === 'success') ocrStatus.classList.add('st-success');
-  if (type === 'error') ocrStatus.classList.add('st-error');
-}
+  resetMembers([{ nik: '', nama: '', checked: false }]);
+  renderSavedList();
+})();
 </script>
 </body>
 </html>
