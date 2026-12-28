@@ -75,6 +75,7 @@ main{margin:0 auto 0 240px;max-width:1180px;padding:22px 28px}}
 .kr{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--bd)}.kr>input[type=checkbox]{margin-top:12px}.kst{font-size:12px;margin-top:4px;color:var(--mut)}.kst.bad{color:var(--bad);font-weight:600}.kst.ok{color:var(--ok)}
 @media print{@page{size:A4;margin:8mm}body{background:#fff}body *{visibility:hidden}#cards,#cards *,#lap,#lap *{visibility:visible}#cards,#lap{position:absolute;left:0;top:0}#cards{grid-template-columns:85.6mm 85.6mm}#lap{width:100%}}
 .man .kr>input[type=checkbox]{display:none}.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.pick button{margin:0;min-height:72px}.pick button[aria-pressed=false]{background:var(--card);color:var(--tx);border:1px solid var(--bd)}
+#kim{filter:sepia(.35) hue-rotate(170deg) saturate(1.5) contrast(1.15)}
 </style>
 </head>
 <body>
@@ -511,7 +512,25 @@ function kkName(s){s=String(s||'').replace(/[|_\[\]{}()<>~`^*=+\\\/:;,"]/g,' ').
  s=s.replace(/\s+/g,' ').trim().toUpperCase();var w=s.split(' ').filter(Boolean);if(!w.length)return '';
  var hd=w.filter(function(x){return KKH[x.replace(/[^A-Z]/g,'')]}).length;if(hd>=Math.ceil(w.length/2))return '';
  if(s.replace(/[^A-Z]/g,'').length<3)return '';return s}
-function parseKK(text){
+var KKNO=/\b(LAKI|PEREMPUAN|ISLAM|KRISTEN|KATOLIK|HINDU|BUDHA|SLTA|SLTP|SEDERAJAT|SD|KARYAWAN|SWASTA|PELAJAR|MAHASISWA|MENGURUS|RUMAH|TANGGA|WNI|ISTERI|ISTRI|ANAK|KEPALA|KELUARGA|NAMA|LENGKAP|JENIS|KELAMIN|TEMPAT|TANGGAL|LAHIR|AGAMA|PENDIDIKAN|PEKERJAAN|NIK|PROVINSI|KABUPATEN|KECAMATAN|DESA|KELURAHAN|ALAMAT)\b/;
+function kkRules(text,p){
+ var L=String(text||'').split('\n').map(function(l){return l.trim()}).filter(Boolean),n=p.members.length;
+ p.members.forEach(function(m){if(KKNO.test(m.nama))m.nama=''});
+ // Nama: blok baris berurutan sebanyak jumlah NIK, setelah judul "Nama Lengkap"
+ if(n&&p.members.some(function(m){return !m.nama})){
+  var st=L.findIndex(function(l){return /nama\s*lengkap/i.test(l)}),blk=[];
+  for(var i=st+1;st>=0&&i<L.length&&blk.length<n;i++){
+   var t=L[i].replace(/^\d{1,2}[.\s|]+/,''),nm=/\d|:/.test(t)?'':kkName(t);
+   if(nm&&!KKNO.test(nm))blk.push(nm);else if(blk.length&&!/^[\d\s().|-]*$/.test(t))blk=[]}
+  if(blk.length===n)p.members.forEach(function(m,i){m.nama=blk[i]})}
+ var d=String(text).match(/\bD[S5]N\b[^\n]*/i);
+ if(d)p.alamat=d[0].replace(/^D5N/i,'DSN').replace(/\s{4,}.*$/,'').replace(/\s*\b(k[ec]{1,2}ama\w*|kec\b|kabupa\w*|provin\w*|kode\s*pos|RT\b).*$/i,'').trim().toUpperCase();
+ if(!p.alamat){var a=L.map(function(l){return l.replace(/^(alamat)?\s*:?\s*/i,'')}).find(function(l){return /^(JL|JLN|JALAN|DSN|DUSUN|KP|KAMPUNG|PERUM|GG|LINGK)\b/i.test(l)});
+  if(a)p.alamat=a.replace(/\s*\b(kecamatan|kabupaten|provinsi|kode\s*pos|RT\b).*$/i,'').trim().toUpperCase()}
+ if(!p.rt){var r=String(text).match(/(?:^|[^\d\/-])(\d{3})\s*\/\s*(\d{3})(?![\d\/-])/);if(r){p.rt=r[1];p.rw=r[2]}}
+ return p}
+function parseKK(text){return kkRules(text,parseKK0(text))}
+function parseKK0(text){
  var lines=String(text||'').replace(/\r/g,'').split('\n').map(function(l){return l.trim()}).filter(function(l){return l!==''});
  var hi=-1,i;for(i=0;i<lines.length;i++){if(/nama\s*lengkap/i.test(lines[i])||(/\bNIK\b/.test(lines[i])&&/jenis|kelamin|lahir/i.test(lines[i]))){hi=i;break}}
  var top=hi>=0?lines.slice(0,hi):lines.slice(0,Math.min(lines.length,12)),res={kk:'',alamat:'',rt:'',rw:'',members:[],notes:[]};
@@ -558,7 +577,7 @@ async function kkPrep(file){var bmp;
  var x=cv.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(bmp,0,0,cv.width,cv.height);
  var q=kkQual(cv);q.ow=w;q.oh=h;var jpg=cv.toDataURL('image/jpeg',0.85).split(',')[1];
  var id=x.getImageData(0,0,cv.width,cv.height),d=id.data,k=255/Math.max(1,q.hi-q.lo),i,g;
- for(i=0;i<d.length;i+=4){g=(0.299*d[i]+0.587*d[i+1]+0.114*d[i+2]-q.lo)*k;g=g<0?0:g>255?255:g;d[i]=d[i+1]=d[i+2]=g}
+ for(i=0;i<d.length;i+=4){g=(d[i+2]-q.lo)*k;g=g<0?0:g>255?255:g;d[i]=d[i+1]=d[i+2]=g}
  x.putImageData(id,0,0);return{cv:cv,q:q,jpg:jpg}}
 function kkClean(g,w,h,T){var n=w*h,o=new Uint8Array(n),i,j,k,I=new Float64Array((w+1)*(h+1)),r=Math.max(8,Math.round(w/80));
  for(j=0;j<h;j++){var row=0;for(i=0;i<w;i++){row+=g[j*w+i];I[(j+1)*(w+1)+i+1]=I[j*(w+1)+i+1]+row}}
@@ -620,11 +639,6 @@ async function kkStart(f){
  if(KKI)URL.revokeObjectURL(KKI);KKI=URL.createObjectURL(f);var im=$('kim');im.src=KKI;im.style.display='block';kbOff(true);
  try{
   kkSt('Menyiapkan foto...','info',0.02);var pr=await kkPrep(f),note='';
-  if(GS.on){
-   try{kkSt('Membaca lewat Google Drive Anda (10-30 detik)...','info',0.15);var g=await gsCall({action:'ocr',image:pr.jpg,mime:'image/jpeg'});
-    if(g&&g.text&&parseKK(g.text).members.length){kkFinish(g.text,null,pr.q,'Google Drive');kbOff(false);return}
-    note=' (Google Drive tidak menemukan NIK, dicoba mesin di perangkat)'}
-   catch(e){note=' (Google Drive gagal: '+(e&&e.message||e)+'; dicoba mesin di perangkat)'}}
   kkSt('Menyiapkan mesin pembaca (sekali saja, butuh internet)...'+note,'info',0.05);await ocrLoad();
   var w=await Tesseract.createWorker('ind',1,{logger:function(m){if(m.status==='recognizing text')kkSt('Membaca teks... '+Math.round(m.progress*100)+'%'+note,'info',0.1+m.progress*0.85);else kkSt('Menyiapkan data bahasa...','info',0.07)}});
   var PS=window.Tesseract.PSM||{};
@@ -637,6 +651,8 @@ async function kkStart(f){
    await w.setParameters({tessedit_pageseg_mode:ps[pi][1]});
    var r=await w.recognize(ps[pi][0]),p=parseKK(r.data.text);all.push(p);
    if(!best||good(p)>good(best)||(good(p)===good(best)&&p.notes.length<best.notes.length)){best=p;bd=r.data;txt=r.data.text;conf=r.data.confidence}}
+  if(!good(best)&&GS.on){try{kkSt('Mencoba lewat Google Drive...','info',0.9);var g=await gsCall({action:'ocr',image:pr.jpg,mime:'image/jpeg'});
+    if(g&&g.text&&parseKK(g.text).members.length){try{await w.terminate()}catch(e){}kkFinish(g.text,null,pr.q,'Google Drive');kbOff(false);return}}catch(e){}}
   kkSt('Membaca ulang kolom nama...'+note,'info',0.92);
   try{await kkNames(w,bd,clean,best)}catch(e){}
   var head={};['kk','alamat','rt','rw'].forEach(function(f){all.some(function(p){return head[f]=best[f]||p[f]})});
