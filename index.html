@@ -593,14 +593,24 @@ function kkCanvas(cv,T){var w=cv.width,h=cv.height,d=cv.getContext('2d').getImag
  for(i=0;i<w*h;i++){o[i*4]=o[i*4+1]=o[i*4+2]=p[i];o[i*4+3]=255}
  x.putImageData(id,0,0);return c}
 async function kkNames(w,data,cv,p){
+ // baca per kolom: posisi NIK jadi patokan, nama diambil dari kolom di kirinya pada baris yang sama
+ var nik=[],head=null;
+ (data.lines||[]).forEach(function(l){l.words.forEach(function(x){
+  var c=/\d{12}/.test(x.text)&&kkCands(x.text)[0],m=c&&p.members.find(function(m){return m.nik===c.v});if(m)nik.push({m:m,b:x.bbox});
+  if(!head&&/^\W*nama\W*$/i.test(x.text))head=x.bbox})});
+ if(!nik.length)return;
+ var right=Math.min.apply(null,nik.map(function(o){return o.b.x0}))-6;
+ // batas kiri kolom: sedikit di kiri judul "Nama Lengkap" bila terbaca
+ var left=head&&head.x0<right?Math.max(0,head.x0-(right-head.x0)*0.45):0;
  await w.setParameters({tessedit_pageseg_mode:'7'});
- for(const l of data.lines||[]){
-  var n=l.words.findIndex(function(x){return /\d{12}/.test(x.text)});if(n<1)continue;
-  var c=kkCands(l.words[n].text)[0],m=c&&p.members.find(function(m){return m.nik===c.v});
-  var ws=l.words.slice(0,n).filter(function(x){return /[A-Za-z]{2}/.test(x.text)});if(!m||!ws.length)continue;
-  var b=l.words[n].bbox,x0=Math.max(0,ws[0].bbox.x0-6),y0=Math.max(0,b.y0-8),cw=ws[ws.length-1].bbox.x1+8-x0,ch=b.y1+8-y0;
-  var t=document.createElement('canvas');t.width=cw*2+60;t.height=ch*2+60;var x=t.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,t.width,t.height);x.drawImage(cv,x0,y0,cw,ch,30,30,cw*2,ch*2);
-  var nm=kkName((await w.recognize(t)).data.text).replace(/^([A-Z] |\. )+/,'');if(nm)m.nama=nm}}
+ for(const o of nik){
+  var y=Math.max(0,o.b.y0-8),cw=right-left,ch=o.b.y1+8-y;if(cw<20)continue;
+  var read=async function(x0,wd){var t=document.createElement('canvas');t.width=wd*2+60;t.height=ch*2+60;var x=t.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,t.width,t.height);x.drawImage(cv,x0,y,wd,ch,30,30,wd*2,ch*2);return(await w.recognize(t)).data};
+  var d=await read(left,cw),ws=(d.words||[]).filter(function(z){return /[A-Za-z]{2}/.test(z.text)});
+  // baca sekali lagi dengan potongan pas di tulisan nama, agar spasi antar kata terbaca
+  if(ws.length){var a=left+Math.max(0,(ws[0].bbox.x0-30)/2-6),z=left+(ws[ws.length-1].bbox.x1-30)/2+8;d=await read(a,z-a)}
+  var nm=kkName(d.text).replace(/^(([A-Z]|NO)[ .]+|[. ]+)+/,'').replace(/( [A-Z]| *\.)+$/,'');
+  if(nm&&!KKNO.test(nm))o.m.nama=nm}}
 function kkWarn(q,conf,p){var w=[];
  if(q.lap<60)w.push('Foto tampak BURAM. Hasil bacaan kemungkinan banyak salah. Ambil ulang dengan kamera diam dan fokus.');
  else if(q.lap<250)w.push('Foto agak buram. Periksa semua angka dengan teliti.');
@@ -653,11 +663,11 @@ async function kkStart(f){
    if(!best||good(p)>good(best)||(good(p)===good(best)&&p.notes.length<best.notes.length)){best=p;bd=r.data;txt=r.data.text;conf=r.data.confidence}}
   if(!good(best)&&GS.on){try{kkSt('Mencoba lewat Google Drive...','info',0.9);var g=await gsCall({action:'ocr',image:pr.jpg,mime:'image/jpeg'});
     if(g&&g.text&&parseKK(g.text).members.length){try{await w.terminate()}catch(e){}kkFinish(g.text,null,pr.q,'Google Drive');kbOff(false);return}}catch(e){}}
-  kkSt('Membaca ulang kolom nama...'+note,'info',0.92);
+  kkSt('Membaca per kolom (versi kolom-1)...'+note,'info',0.92);
   try{await kkNames(w,bd,clean,best)}catch(e){}
   var head={};['kk','alamat','rt','rw'].forEach(function(f){all.some(function(p){return head[f]=best[f]||p[f]})});
   try{await w.terminate()}catch(e){}
-  kkFinish(txt,conf,pr.q,'mesin di perangkat');
+  kkFinish(txt,conf,pr.q,'mesin di perangkat, versi kolom-1');
   if(KK){Object.keys(head).forEach(function(f){if(head[f])KK[f]=head[f]});KK.rows.forEach(function(row){var m=best.members.find(function(m){return m.nik===row.nik});if(m)row.nama=m.nama});kkRender()}
  }catch(e){kkSt('Gagal membaca foto: '+(e&&e.message||e),'bad')}
  kbOff(false)}
